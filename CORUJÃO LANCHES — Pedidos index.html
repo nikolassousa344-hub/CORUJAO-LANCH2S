@@ -1,0 +1,2767 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CORUJÃO LANCHES — Pedidos Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            corujao: {
+              bg: '#09090b',
+              surface: '#111113',
+              card: '#18181b',
+              border: '#27272a',
+              yellow: '#facc15',
+              yellowDark: '#eab308',
+              red: '#ef4444',
+              redDark: '#dc2626'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #ffffff;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-header {
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(14px);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-corujao-bg text-white selection:bg-corujao-yellow selection:text-black">
+
+  <!-- Toasts sem alert()/confirm() -->
+  <div id="toast-container" class="fixed top-20 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- CABEÇALHO -->
+  <header class="sticky top-0 z-40 glass-header border-b border-corujao-border">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <button type="button" data-action="switch-view" data-view="menu" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-corujao-card border border-corujao-yellow/60 flex items-center justify-center shadow-lg shadow-yellow-500/10 group-hover:border-corujao-yellow transition shrink-0">
+          <!-- Logo SVG personalizada da Coruja -->
+          <svg viewBox="0 0 64 64" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Corujão Lanches">
+            <circle cx="32" cy="32" r="30" fill="#111113" stroke="#facc15" stroke-width="2.5"/>
+            <path d="M18 18L24 24H40L46 18L44 36C44 45 39 51 32 51C25 51 20 45 20 36L18 18Z" fill="#18181b" stroke="#facc15" stroke-width="2"/>
+            <circle cx="25.5" cy="31" r="5.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8"/>
+            <circle cx="38.5" cy="31" r="5.5" fill="#ffffff" stroke="#ef4444" stroke-width="1.8"/>
+            <circle cx="25.5" cy="31" r="2.5" fill="#09090b"/>
+            <circle cx="38.5" cy="31" r="2.5" fill="#09090b"/>
+            <path d="M29 36L32 42L35 36H29Z" fill="#facc15"/>
+            <path d="M21 13L26 19M43 13L38 19" stroke="#ef4444" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="header-brand-title" class="font-black tracking-tight text-base sm:text-lg text-corujao-yellow leading-none">CORUJÃO LANCHES</span>
+            <span id="store-status-badge" class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 leading-none">ABERTO</span>
+          </div>
+          <p class="text-[11px] font-semibold text-white/80 tracking-wider leading-tight mt-0.5">DELIVERY &amp; CHAPA QUENTE</p>
+        </div>
+      </button>
+
+      <div class="hidden xl:flex items-center gap-4 text-xs text-zinc-300">
+        <a id="header-wa-link" href="https://wa.me/5585988098931" target="_blank" rel="noopener" class="flex items-center gap-1.5 hover:text-corujao-yellow transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>WhatsApp: <strong id="header-wa-display" class="text-white">98809-8931</strong></span>
+        </a>
+        <a id="header-ig-link" href="https://instagram.com/CORUJAOLANCHES_71" target="_blank" rel="noopener" class="flex items-center gap-1.5 hover:text-corujao-yellow transition">
+          <span class="text-corujao-red font-bold">@</span>
+          <strong id="header-ig-display" class="text-white">CORUJAOLANCHES_71</strong>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" data-action="switch-view" data-view="tracking" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold border border-corujao-border bg-corujao-surface hover:border-corujao-yellow/60 text-white transition">
+          <span class="hidden sm:inline">Acompanhar pedido</span>
+          <span class="sm:hidden">Pedidos</span>
+          <span id="header-tracking-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-black bg-corujao-red text-white leading-none">0</span>
+        </button>
+
+        <button type="button" data-action="open-cart" class="hidden md:inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border border-corujao-yellow/60 bg-corujao-card hover:bg-corujao-yellow/10 text-white transition">
+          <span>🛒</span>
+          <span id="header-cart-count" class="px-1.5 py-0.5 rounded-full bg-corujao-yellow text-black font-black text-[10px]">0</span>
+          <span id="header-cart-subtotal" class="text-corujao-yellow font-black">R$ 0,00</span>
+        </button>
+
+        <button type="button" data-action="switch-view" data-view="admin" class="relative px-2.5 sm:px-3 py-2 rounded-xl text-[11px] font-bold border border-corujao-border bg-corujao-surface hover:border-corujao-red text-zinc-200 hover:text-white transition">
+          Admin
+          <span id="header-admin-new-badge" class="hidden absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-black bg-corujao-red text-white leading-none">0</span>
+        </button>
+
+        <button type="button" data-action="scroll-menu" class="px-3 sm:px-4 py-2 rounded-xl text-xs font-black bg-corujao-yellow text-black hover:bg-corujao-yellowDark active:scale-95 transition shadow-md shadow-yellow-500/20">
+          FAZER PEDIDO
+        </button>
+      </div>
+    </div>
+
+    <div class="xl:hidden border-t border-corujao-border/70 bg-corujao-surface/95 px-3 py-1.5 flex items-center justify-between text-[11px] text-zinc-300">
+      <a id="mobile-wa-link" href="https://wa.me/5585988098931" target="_blank" rel="noopener" class="hover:text-corujao-yellow">
+        WhatsApp: <strong id="mobile-wa-display" class="text-white">98809-8931</strong>
+      </a>
+      <a id="mobile-ig-link" href="https://instagram.com/CORUJAOLANCHES_71" target="_blank" rel="noopener" class="hover:text-corujao-yellow">
+        IG: <strong id="mobile-ig-display" class="text-corujao-yellow">@CORUJAOLANCHES_71</strong>
+      </a>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 pb-28 md:pb-12">
+
+    <!-- ==================== CARDÁPIO ==================== -->
+    <section id="view-menu" class="space-y-6 animate-fade">
+      <div class="relative overflow-hidden rounded-2xl border border-corujao-border bg-gradient-to-br from-[#09090b] via-[#111113] to-[#18181b] p-5 sm:p-8">
+        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-corujao-yellow/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-corujao-red/15 blur-3xl pointer-events-none"></div>
+        <div class="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-corujao-red/20 text-red-300 border border-corujao-red/50">
+              CHAPA QUENTE • PEDIDO ONLINE • PIX
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+              O melhor lanche no <span id="hero-brand-name" class="text-corujao-yellow">CORUJÃO LANCHES</span>
+            </h1>
+            <p class="text-sm text-zinc-300">
+              Adicione seus itens ao carrinho com um toque e escolha os condimentos / adicionais diretamente no carrinho antes de finalizar via PIX.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" data-action="open-cart" class="px-4 py-3 rounded-xl text-sm font-black border-2 border-corujao-yellow text-corujao-yellow hover:bg-corujao-yellow hover:text-black transition">
+              Ver Carrinho (<span id="hero-cart-count">0</span>)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="menu-anchor" class="sticky top-[94px] xl:top-[72px] z-30 bg-corujao-bg/95 backdrop-blur py-2.5 border-b border-corujao-border space-y-2.5">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Buscar sanduíche, pastel, vitamina, suco, batata..."
+            class="flex-1 rounded-xl bg-corujao-surface border border-corujao-border px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-corujao-yellow"
+          />
+          <div id="category-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+      </div>
+
+      <div id="closed-banner" class="hidden rounded-2xl bg-corujao-red/20 border border-corujao-red p-4 text-sm text-red-200 font-bold text-center">
+        No momento o CORUJÃO LANCHES está fechado para novos pedidos. Você pode consultar o cardápio e acompanhar pedidos.
+      </div>
+
+      <div id="promo-banner" class="hidden rounded-2xl bg-corujao-yellow/15 border border-corujao-yellow/60 px-4 py-3 text-xs sm:text-sm text-corujao-yellow font-bold text-center"></div>
+
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+      <div class="rounded-2xl bg-corujao-surface border border-corujao-border p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-black text-corujao-yellow">Condimentos / Adicionais</h2>
+            <p class="text-xs text-zinc-300">Adicione o lanche ao carrinho e depois escolha condimentos / adicionais por item.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-corujao-card border border-corujao-border text-[11px] font-bold text-zinc-300">Seleção múltipla no carrinho</span>
+        </div>
+        <div id="addons-showcase" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== CHECKOUT ==================== -->
+    <section id="view-checkout" class="hidden space-y-6 animate-fade">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-black text-corujao-yellow">Finalizar Pedido</h2>
+          <p class="text-sm text-zinc-300">Informe seus dados para entrega ou retirada no estabelecimento.</p>
+        </div>
+        <button type="button" data-action="switch-view" data-view="menu" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-corujao-border hover:border-corujao-yellow text-white">
+          ← Voltar ao Cardápio
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form id="checkout-form" class="lg:col-span-2 space-y-4 rounded-2xl bg-corujao-surface border border-corujao-border p-5">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2">Modalidade</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="mode-delivery" data-action="set-mode" data-mode="delivery" class="p-3.5 rounded-xl border-2 border-corujao-yellow bg-corujao-yellow/10 text-left transition">
+                <div class="font-bold text-sm text-corujao-yellow">Entrega (Delivery)</div>
+                <div class="text-xs text-zinc-300">Receba no seu endereço</div>
+              </button>
+              <button type="button" id="mode-pickup" data-action="set-mode" data-mode="pickup" class="p-3.5 rounded-xl border border-corujao-border bg-corujao-card text-left transition">
+                <div class="font-bold text-sm text-white">Retirada no Local</div>
+                <div class="text-xs text-zinc-300">Sem taxa de entrega</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="chk-name" class="block text-xs font-semibold text-zinc-300 mb-1">Nome do cliente *</label>
+              <input id="chk-name" type="text" required placeholder="Ex: João Silva" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-corujao-yellow" />
+            </div>
+            <div>
+              <label for="chk-phone" class="block text-xs font-semibold text-zinc-300 mb-1">Número de WhatsApp *</label>
+              <input id="chk-phone" type="tel" required placeholder="Ex: (85) 98809-8931" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-corujao-yellow" />
+            </div>
+          </div>
+
+          <div id="delivery-fields" class="space-y-4">
+            <div>
+              <label for="chk-address" class="block text-xs font-semibold text-zinc-300 mb-1">Endereço completo *</label>
+              <input id="chk-address" type="text" placeholder="Rua, número, complemento" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-corujao-yellow" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="chk-neighborhood" class="block text-xs font-semibold text-zinc-300 mb-1">Bairro *</label>
+                <input id="chk-neighborhood" type="text" placeholder="Ex: Centro" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-corujao-yellow" />
+              </div>
+              <div>
+                <label for="chk-reference" class="block text-xs font-semibold text-zinc-300 mb-1">Ponto de referência</label>
+                <input id="chk-reference" type="text" placeholder="Ex: Próximo à praça" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-corujao-yellow" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="chk-notes" class="block text-xs font-semibold text-zinc-300 mb-1">Observações do pedido</label>
+            <textarea id="chk-notes" rows="2" placeholder="Ex: Tirar cebola, maionese à parte..." class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-corujao-yellow"></textarea>
+          </div>
+
+          <div id="checkout-error" class="hidden rounded-xl bg-corujao-red/20 border border-corujao-red px-4 py-2.5 text-xs font-bold text-red-200"></div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-corujao-yellow text-black font-black text-sm hover:bg-corujao-yellowDark transition shadow-lg shadow-yellow-500/20">
+            CONTINUAR PARA PAGAMENTO PIX
+          </button>
+        </form>
+
+        <div class="rounded-2xl bg-corujao-surface border border-corujao-border p-5 h-fit space-y-4">
+          <div class="flex items-center justify-between gap-2 border-b border-corujao-border pb-2.5">
+            <h3 class="font-bold text-base text-white">Resumo do Pedido</h3>
+            <button type="button" data-action="open-cart" class="text-xs font-bold text-corujao-yellow hover:underline">Editar condimentos</button>
+          </div>
+          <div id="checkout-items" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+          <div class="border-t border-corujao-border pt-3 space-y-1.5 text-sm">
+            <div class="flex justify-between text-zinc-300">
+              <span>Subtotal</span>
+              <span id="chk-subtotal" class="font-semibold text-white">R$ 0,00</span>
+            </div>
+            <div class="flex justify-between text-zinc-300">
+              <span>Taxa de entrega</span>
+              <span id="chk-fee" class="font-semibold text-white">R$ 0,00</span>
+            </div>
+            <div class="flex justify-between text-base font-black pt-1 border-t border-corujao-border">
+              <span>Total</span>
+              <span id="chk-total" class="text-corujao-yellow">R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGAMENTO PIX ==================== -->
+    <section id="view-pix" class="hidden max-w-2xl mx-auto space-y-5 animate-fade">
+      <div class="rounded-2xl bg-corujao-surface border border-corujao-yellow/60 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-corujao-border pb-4">
+          <div>
+            <span id="pix-brand-label" class="text-[11px] font-bold uppercase tracking-wider text-corujao-yellow">CORUJÃO LANCHES</span>
+            <h2 class="text-2xl font-black text-white">Pagamento via PIX</h2>
+            <p class="text-xs text-zinc-300">Pedido <strong id="pix-order-id" class="text-white">—</strong></p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-zinc-300">Valor exato da compra</div>
+            <div id="pix-amount" class="text-2xl font-black text-corujao-yellow">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-amber-500/10 border border-corujao-yellow/40 p-4 text-xs text-amber-200 space-y-1">
+          <p class="font-bold text-corujao-yellow">⚠ QR Code PIX Estático</p>
+          <p>Este QR Code é estático e não gera cobrança dinâmica nem confirmação automática. Confira o valor exato antes de pagar no seu banco; a confirmação é feita pela equipe após o comprovante.</p>
+        </div>
+
+        <div class="flex flex-col items-center justify-center rounded-2xl bg-corujao-card border border-corujao-border p-5 space-y-3">
+          <div class="w-52 h-52 sm:w-56 sm:h-56 rounded-2xl bg-white p-3 shadow-lg overflow-hidden relative flex items-center justify-center">
+            <canvas id="pix-qr-canvas" width="220" height="220" class="w-full h-full object-contain"></canvas>
+            <img
+              id="pix-qr-img"
+              src="215870.jpg"
+              alt="QR Code PIX Corujão Lanches"
+              class="hidden w-full h-full object-cover scale-[2.65] translate-y-[4%] select-none"
+            />
+          </div>
+          <p id="pix-qr-caption" class="text-[11px] text-zinc-400 text-center">Escaneie no app do banco ou use a chave / Copia e Cola abaixo.</p>
+        </div>
+
+        <div class="rounded-xl bg-corujao-card border border-corujao-border p-4 space-y-2">
+          <div class="text-xs text-zinc-300">Chave PIX</div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <code id="pix-key-display" class="text-lg font-black tracking-wider text-white select-all">09741777337</code>
+            <button type="button" data-action="copy-pix-key" class="px-4 py-2.5 rounded-xl bg-corujao-yellow text-black font-extrabold text-xs hover:bg-corujao-yellowDark transition">
+              COPIAR CHAVE PIX
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-corujao-card border border-corujao-border p-4 space-y-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span class="text-xs text-zinc-300">Código Pix Copia e Cola</span>
+            <button type="button" data-action="copy-pix-brcode" class="px-3.5 py-2 rounded-xl border border-corujao-yellow text-corujao-yellow hover:bg-corujao-yellow hover:text-black font-extrabold text-xs transition w-fit">
+              COPIAR CÓDIGO PIX
+            </button>
+          </div>
+          <code id="pix-brcode-display" class="block text-[11px] text-zinc-300 break-all select-all"></code>
+        </div>
+
+        <ol class="list-decimal list-inside text-sm text-zinc-300 space-y-1.5">
+          <li>Abra o app do seu banco e escolha <strong class="text-white">PIX → Copia e Cola</strong> ou <strong class="text-white">Chave PIX</strong>.</li>
+          <li>Confira o valor exato de <strong id="pix-amount-inline" class="text-corujao-yellow">R$ 0,00</strong>.</li>
+          <li>Após pagar, clique em <strong class="text-emerald-400">ENVIAR COMPROVANTE AQUI</strong>.</li>
+        </ol>
+
+        <div class="rounded-xl bg-corujao-card border border-corujao-border p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Prévia da mensagem para o WhatsApp</span>
+            <button type="button" data-action="copy-wa-message" class="px-3 py-1 rounded-lg border border-emerald-400/60 text-emerald-300 hover:bg-emerald-500/10 text-[11px] font-bold transition">
+              Copiar mensagem
+            </button>
+          </div>
+          <pre id="whatsapp-message-preview" class="text-[11px] text-zinc-200 whitespace-pre-wrap font-sans leading-relaxed bg-corujao-surface border border-corujao-border/80 rounded-xl p-3 max-h-56 overflow-y-auto"></pre>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <a id="whatsapp-proof-link" href="https://wa.me/5585991391687" target="_blank" rel="noopener" class="flex-1 text-center py-4 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-sm transition shadow-lg shadow-emerald-500/20">
+            ENVIAR COMPROVANTE AQUI
+          </a>
+          <button type="button" data-action="track-current-pix" class="py-4 px-4 rounded-xl border border-corujao-border hover:border-corujao-yellow text-sm font-bold text-white transition">
+            Acompanhar pedido
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACOMPANHAR PEDIDO ==================== -->
+    <section id="view-tracking" class="hidden max-w-4xl mx-auto space-y-5 animate-fade">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-corujao-yellow">RASTREAMENTO AO VIVO</span>
+          <h2 class="text-2xl font-black text-corujao-yellow">Acompanhar pedido</h2>
+          <p class="text-sm text-zinc-300">Busque pelo código (ex.: #CL-1001) ou pelo seu WhatsApp.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-action="sync-now" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-corujao-yellow/60 bg-corujao-surface hover:bg-corujao-yellow/10 text-corujao-yellow transition">
+            Atualizar status
+          </button>
+          <button type="button" data-action="switch-view" data-view="menu" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-corujao-border hover:border-corujao-yellow text-white transition">
+            ← Voltar ao Cardápio
+          </button>
+        </div>
+      </div>
+
+      <form id="tracking-form" class="flex flex-col sm:flex-row gap-2">
+        <input
+          id="tracking-input"
+          type="text"
+          placeholder="Digite #CL-1001, 1001 ou seu WhatsApp"
+          class="flex-1 rounded-xl bg-corujao-surface border border-corujao-border px-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-corujao-yellow"
+        />
+        <button type="submit" class="px-6 py-3 rounded-xl bg-corujao-yellow text-black font-black text-sm hover:bg-corujao-yellowDark transition">
+          Buscar Pedido
+        </button>
+      </form>
+
+      <div class="rounded-2xl bg-corujao-surface border border-corujao-border p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">Pedidos recentes neste dispositivo</span>
+          <span id="tracking-sync-indicator" class="text-[11px] text-emerald-400 font-semibold">Sincronizado</span>
+        </div>
+        <div id="recent-orders-chips" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="tracking-result" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== PAINEL ADMINISTRATIVO MESTRE ==================== -->
+    <section id="view-admin" class="hidden space-y-6 animate-fade">
+      <div id="admin-login-box" class="max-w-md mx-auto rounded-2xl bg-corujao-surface border border-corujao-border p-6 space-y-4">
+        <div class="text-center space-y-1">
+          <span class="inline-block px-2.5 py-0.5 rounded bg-corujao-red/20 text-red-400 text-xs font-bold">ÁREA RESTRITA</span>
+          <h2 class="text-2xl font-black text-corujao-yellow">Painel Administrativo Mestre</h2>
+          <p class="text-xs text-zinc-300">Login padrão: <code class="text-white">admin</code> / <code class="text-white">corujao123</code></p>
+          <p class="text-[11px] text-amber-300/90">Aviso: altere a senha padrão antes de publicar em produção.</p>
+        </div>
+        <form id="admin-login-form" class="space-y-3">
+          <div>
+            <label for="admin-user" class="block text-xs text-zinc-300 mb-1">Usuário</label>
+            <input id="admin-user" type="text" required class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-corujao-yellow" />
+          </div>
+          <div>
+            <label for="admin-pass" class="block text-xs text-zinc-300 mb-1">Senha</label>
+            <input id="admin-pass" type="password" required class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-corujao-yellow" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-corujao-yellow text-black font-black text-sm hover:bg-corujao-yellowDark transition">
+            ENTRAR NO PAINEL
+          </button>
+        </form>
+      </div>
+
+      <div id="admin-dashboard" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-corujao-border pb-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-2xl font-black text-corujao-yellow">Admin — CORUJÃO LANCHES</h2>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                AO VIVO
+              </span>
+              <span id="admin-new-orders-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-corujao-red text-white">0 novo(s)</span>
+            </div>
+            <p class="text-xs text-zinc-300 mt-0.5">
+              Última sincronização: <strong id="admin-last-sync" class="text-white">—</strong>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="admin-sound-toggle" data-action="toggle-sound" class="px-3.5 py-2 rounded-xl border border-corujao-border bg-corujao-surface hover:border-corujao-yellow text-xs font-bold text-white transition">
+              🔔 Som: LIGADO
+            </button>
+            <button type="button" data-action="sync-now" class="px-3.5 py-2 rounded-xl border border-corujao-yellow/60 bg-corujao-surface hover:bg-corujao-yellow/10 text-corujao-yellow text-xs font-bold transition">
+              Atualizar agora
+            </button>
+            <button type="button" data-action="admin-logout" class="px-4 py-2 rounded-xl border border-corujao-red text-red-400 hover:bg-corujao-red hover:text-white text-xs font-bold transition">
+              Sair
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-corujao-surface border border-corujao-border p-4">
+            <div class="text-xs text-zinc-300">Vendas Confirmadas</div>
+            <div id="stat-revenue" class="text-2xl font-black text-corujao-yellow mt-1">R$ 0,00</div>
+          </div>
+          <div class="rounded-2xl bg-corujao-surface border border-corujao-border p-4">
+            <div class="text-xs text-zinc-300">Pedidos Confirmados</div>
+            <div id="stat-orders" class="text-2xl font-black text-white mt-1">0</div>
+          </div>
+          <div class="rounded-2xl bg-corujao-surface border border-corujao-border p-4">
+            <div class="text-xs text-zinc-300">Total de Pedidos</div>
+            <div id="stat-total-orders" class="text-2xl font-black text-emerald-400 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- 7 Abas -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" id="atab-orders" data-action="admin-tab" data-tab="orders" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-corujao-yellow text-black">1. Pedidos</button>
+          <button type="button" id="atab-products" data-action="admin-tab" data-tab="products" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-corujao-surface border border-corujao-border text-white">2. Cardápio</button>
+          <button type="button" id="atab-categories" data-action="admin-tab" data-tab="categories" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-corujao-surface border border-corujao-border text-white">3. Categorias</button>
+          <button type="button" id="atab-addons" data-action="admin-tab" data-tab="addons" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-corujao-surface border border-corujao-border text-white">4. Adicionais</button>
+          <button type="button" id="atab-flavors" data-action="admin-tab" data-tab="flavors" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-corujao-surface border border-corujao-border text-white">5. Sabores</button>
+          <button type="button" id="atab-brandpix" data-action="admin-tab" data-tab="brandpix" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-corujao-surface border border-corujao-border text-white">6. Marca &amp; PIX</button>
+          <button type="button" id="atab-deliverybackup" data-action="admin-tab" data-tab="deliverybackup" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-corujao-surface border border-corujao-border text-white">7. Entrega &amp; Backup</button>
+        </div>
+
+        <!-- Aba 1: Pedidos -->
+        <div id="admin-tab-orders" class="space-y-3"></div>
+
+        <!-- Editor ao Vivo de Pedido (Admin) -->
+        <div id="admin-live-editor" class="hidden rounded-2xl bg-corujao-surface border-2 border-corujao-yellow p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-corujao-border pb-3">
+            <div>
+              <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-corujao-yellow text-black">EDIÇÃO AO VIVO</span>
+              <h3 class="text-lg font-black text-white mt-1">Editando pedido <span id="live-edit-order-id" class="text-corujao-yellow">—</span></h3>
+            </div>
+            <button type="button" data-action="close-live-editor" class="px-3 py-1.5 rounded-xl bg-corujao-card border border-corujao-border text-xs font-bold text-white">Fechar</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] text-zinc-300 mb-1">Modalidade</label>
+              <select id="live-edit-mode" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-xs text-white">
+                <option value="delivery">Entrega (Delivery)</option>
+                <option value="pickup">Retirada no Local</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-300 mb-1">Taxa de entrega (R$)</label>
+              <input id="live-edit-fee" type="number" step="0.01" min="0" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-zinc-300 mb-1">Desconto / Ajuste (R$, pode ser negativo)</label>
+              <input id="live-edit-discount" type="number" step="0.01" placeholder="Ex: -2.00 ou 3.00" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-xs text-white" />
+            </div>
+          </div>
+
+          <div id="live-edit-address-box" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="live-edit-address" type="text" placeholder="Endereço" class="sm:col-span-2 rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-xs text-white" />
+            <input id="live-edit-neighborhood" type="text" placeholder="Bairro" class="rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-xs text-white" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-zinc-300 mb-1">Observações do pedido</label>
+            <input id="live-edit-notes" type="text" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-xs text-white" />
+          </div>
+
+          <div class="rounded-xl bg-corujao-card border border-corujao-border p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-corujao-yellow">Itens do Pedido</span>
+              <div class="flex gap-2">
+                <select id="live-add-product-select" class="rounded-lg bg-corujao-surface border border-corujao-border px-2.5 py-1.5 text-xs text-white"></select>
+                <button type="button" data-action="live-add-item" class="px-3 py-1.5 rounded-lg bg-corujao-yellow text-black font-extrabold text-xs">+ Adicionar item</button>
+              </div>
+            </div>
+            <div id="live-edit-items" class="space-y-2"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-corujao-border">
+            <div class="text-sm font-black text-white">Novo total: <span id="live-edit-total" class="text-corujao-yellow">R$ 0,00</span></div>
+            <div class="flex gap-2">
+              <button type="button" data-action="close-live-editor" class="px-4 py-2.5 rounded-xl border border-corujao-border text-xs font-bold text-zinc-300">Cancelar</button>
+              <button type="button" data-action="save-live-order" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs">Salvar e Sincronizar ao Vivo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aba 2: Cardápio -->
+        <div id="admin-tab-products" class="hidden space-y-5">
+          <form id="admin-product-form" class="rounded-2xl bg-corujao-surface border border-corujao-border p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <input type="hidden" id="prod-edit-id" />
+            <div>
+              <label for="prod-name" class="block text-xs text-zinc-300 mb-1">Nome do produto *</label>
+              <input id="prod-name" type="text" required class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label for="prod-category" class="block text-xs text-zinc-300 mb-1">Categoria *</label>
+              <select id="prod-category" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-sm text-white"></select>
+            </div>
+            <div>
+              <label for="prod-price" class="block text-xs text-zinc-300 mb-1">Preço (R$) *</label>
+              <input id="prod-price" type="number" step="0.01" min="0" required class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-sm text-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="prod-desc" class="block text-xs text-zinc-300 mb-1">Descrição</label>
+              <input id="prod-desc" type="text" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label for="prod-image" class="block text-xs text-zinc-300 mb-1">Imagem (URL/arquivo)</label>
+              <div class="flex gap-1.5">
+                <input id="prod-image" type="text" placeholder="Ex: ./x-sol.jpg" class="flex-1 min-w-0 rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-sm text-white" />
+                <label class="px-3 py-2 rounded-xl border border-corujao-yellow/70 text-corujao-yellow text-xs font-bold cursor-pointer shrink-0 flex items-center">
+                  Foto
+                  <input id="prod-image-file" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold text-corujao-yellow sm:col-span-3">
+              <input id="prod-requires-flavor" type="checkbox" class="accent-yellow-400 w-4 h-4" />
+              Exigir escolha obrigatória de sabor ao adicionar ao carrinho (ex.: Batata Especial)
+            </label>
+            <div class="sm:col-span-3 flex flex-wrap gap-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-corujao-yellow text-black font-extrabold text-xs hover:bg-corujao-yellowDark">Salvar Produto</button>
+              <button type="button" data-action="reset-product-form" class="px-4 py-2.5 rounded-xl border border-corujao-border text-xs font-bold text-zinc-300">Limpar</button>
+            </div>
+          </form>
+
+          <div class="rounded-2xl bg-corujao-surface border border-corujao-border p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 flex-1">
+              <input id="admin-prod-search" type="text" placeholder="Filtrar lanches por nome ou descrição..." class="flex-1 min-w-[200px] rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-xs text-white" />
+              <select id="admin-prod-cat-filter" class="rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-xs text-white"></select>
+            </div>
+            <button type="button" data-action="save-all-products" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs transition">
+              Salvar tudo (Cardápio)
+            </button>
+          </div>
+
+          <div id="admin-products-list" class="grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Aba 3: Categorias -->
+        <div id="admin-tab-categories" class="hidden max-w-2xl rounded-2xl bg-corujao-surface border border-corujao-border p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-black text-sm text-corujao-yellow">Gerenciar Categorias</h3>
+            <button type="button" data-action="save-categories" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs">Salvar Categorias</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="new-category-name" type="text" placeholder="Nova categoria (ex: COMBOS)" class="flex-1 rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-xs text-white" />
+            <button type="button" data-action="add-category" class="px-4 py-2 rounded-xl bg-corujao-yellow text-black font-black text-xs">Adicionar</button>
+          </div>
+          <div id="admin-categories-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Aba 4: Adicionais -->
+        <div id="admin-tab-addons" class="hidden max-w-2xl rounded-2xl bg-corujao-surface border border-corujao-border p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-black text-sm text-corujao-yellow">Gerenciar Condimentos / Adicionais</h3>
+            <button type="button" data-action="save-addons" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs">Salvar Adicionais</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="new-addon-name" type="text" placeholder="Nome do adicional/condimento" class="flex-1 min-w-[160px] rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-xs text-white" />
+            <input id="new-addon-price" type="number" step="0.01" min="0" placeholder="R$" class="w-24 rounded-xl bg-corujao-card border border-corujao-border px-2.5 py-2 text-xs text-white" />
+            <button type="button" data-action="add-addon" class="px-4 py-2 rounded-xl bg-corujao-yellow text-black font-black text-xs">Adicionar</button>
+          </div>
+          <div id="admin-addons-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Aba 5: Sabores -->
+        <div id="admin-tab-flavors" class="hidden max-w-2xl rounded-2xl bg-corujao-surface border border-corujao-border p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-black text-sm text-corujao-yellow">Sabores da Batata Especial</h3>
+            <button type="button" data-action="save-flavors" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs">Salvar Sabores</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="new-flavor-name" type="text" placeholder="Ex: Cheddar Bacon" class="flex-1 rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-xs text-white" />
+            <button type="button" data-action="add-flavor" class="px-4 py-2 rounded-xl bg-corujao-yellow text-black font-black text-xs">Adicionar</button>
+          </div>
+          <div id="admin-flavors-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Aba 6: Marca & PIX -->
+        <div id="admin-tab-brandpix" class="hidden max-w-2xl rounded-2xl bg-corujao-surface border border-corujao-border p-5 space-y-4">
+          <div class="flex items-center justify-between rounded-xl bg-corujao-card border border-corujao-border p-4">
+            <div>
+              <div class="text-sm font-bold text-white">Status da Loja</div>
+              <div class="text-xs text-zinc-300">Bloqueia novos pedidos quando fechada.</div>
+            </div>
+            <button type="button" id="cfg-open-toggle" data-action="toggle-store" class="px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-black">ABERTA</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="cfg-brand-name" class="block text-xs text-zinc-300 mb-1">Nome da lanchonete</label>
+              <input id="cfg-brand-name" type="text" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label for="cfg-wa-display" class="block text-xs text-zinc-300 mb-1">WhatsApp exibido</label>
+              <input id="cfg-wa-display" type="text" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label for="cfg-ig-handle" class="block text-xs text-zinc-300 mb-1">Instagram (@)</label>
+              <input id="cfg-ig-handle" type="text" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label for="cfg-wa-proof" class="block text-xs text-zinc-300 mb-1">WhatsApp comprovantes</label>
+              <input id="cfg-wa-proof" type="text" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label for="cfg-pix-key" class="block text-xs text-zinc-300 mb-1">Chave PIX</label>
+              <input id="cfg-pix-key" type="text" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label for="cfg-pix-qr" class="block text-xs text-zinc-300 mb-1">Imagem do QR Code estático</label>
+              <input id="cfg-pix-qr" type="text" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label for="cfg-pix-brcode" class="block text-xs text-zinc-300 mb-1">Código Pix Copia e Cola (BRCode)</label>
+            <textarea id="cfg-pix-brcode" rows="2" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-xs text-white"></textarea>
+          </div>
+
+          <button type="button" data-action="save-brand-pix" class="px-5 py-2.5 rounded-xl bg-corujao-yellow text-black font-extrabold text-xs hover:bg-corujao-yellowDark">Salvar Marca &amp; PIX</button>
+        </div>
+
+        <!-- Aba 7: Entrega & Backup -->
+        <div id="admin-tab-deliverybackup" class="hidden max-w-2xl rounded-2xl bg-corujao-surface border border-corujao-border p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="cfg-fee" class="block text-xs text-zinc-300 mb-1">Taxa de entrega (R$)</label>
+              <input id="cfg-fee" type="number" step="0.01" min="0" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label for="cfg-min-order" class="block text-xs text-zinc-300 mb-1">Pedido mínimo (R$)</label>
+              <input id="cfg-min-order" type="number" step="0.01" min="0" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white" />
+            </div>
+          </div>
+          <div>
+            <label for="cfg-promo-banner" class="block text-xs text-zinc-300 mb-1">Aviso / Banner promocional</label>
+            <input id="cfg-promo-banner" type="text" placeholder="Ex: Combo Corujão liberado!" class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5 text-sm text-white" />
+          </div>
+          <button type="button" data-action="save-store" class="px-5 py-2.5 rounded-xl bg-corujao-yellow text-black font-extrabold text-xs hover:bg-corujao-yellowDark">Salvar Entrega</button>
+
+          <div class="border-t border-corujao-border pt-4 space-y-3">
+            <p class="text-xs text-zinc-300">Exporte, importe ou restaure o backup completo em JSON (com validação de estrutura).</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-action="export-backup" class="px-4 py-2.5 rounded-xl bg-corujao-yellow text-black font-extrabold text-xs">Exportar JSON</button>
+              <label class="px-4 py-2.5 rounded-xl border border-corujao-yellow text-corujao-yellow font-extrabold text-xs cursor-pointer">
+                Importar JSON
+                <input id="import-backup-file" type="file" accept="application/json" class="hidden" />
+              </label>
+              <button type="button" data-action="reset-data" class="px-4 py-2.5 rounded-xl border border-corujao-red text-red-400 font-extrabold text-xs">Resetar Padrão</button>
+            </div>
+            <textarea id="backup-json-preview" rows="8" readonly class="w-full rounded-xl bg-corujao-card border border-corujao-border p-3 text-[11px] font-mono text-zinc-300"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BARRA MOBILE CARRINHO -->
+  <div id="mobile-cart-bar" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-corujao-surface/95 backdrop-blur border-t border-corujao-border px-4 py-3 flex items-center justify-between gap-3">
+    <div>
+      <div class="text-[11px] text-zinc-300"><span id="bar-cart-count">0</span> item(ns) no carrinho</div>
+      <div id="bar-cart-total" class="text-base font-black text-corujao-yellow">R$ 0,00</div>
+    </div>
+    <button type="button" data-action="open-cart" class="px-5 py-2.5 rounded-xl bg-corujao-yellow text-black font-black text-sm hover:bg-corujao-yellowDark active:scale-95 transition">
+      Ver Carrinho
+    </button>
+  </div>
+
+  <!-- GAVETA DO CARRINHO -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Carrinho de compras">
+    <div data-action="close-cart" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-corujao-surface border-l border-corujao-border flex flex-col">
+      <div class="p-4 border-b border-corujao-border flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-black text-lg text-corujao-yellow">Seu Carrinho</h3>
+          <p class="text-[11px] text-zinc-400">Adicione condimentos / adicionais em cada item.</p>
+        </div>
+        <button type="button" data-action="close-cart" class="w-9 h-9 rounded-xl bg-corujao-card border border-corujao-border text-zinc-300 hover:text-white">✕</button>
+      </div>
+      <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="p-4 border-t border-corujao-border space-y-3 bg-corujao-bg/80">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-zinc-300">Condimentos / Adicionais</span>
+          <button type="button" data-action="open-cart-condiments" class="px-3 py-1.5 rounded-lg border border-corujao-yellow/70 bg-corujao-card hover:bg-corujao-yellow/10 text-corujao-yellow text-xs font-extrabold transition">
+            + Condimentos / Adicionais
+          </button>
+        </div>
+        <div class="space-y-1 text-sm">
+          <div class="flex justify-between text-zinc-300">
+            <span>Subtotal</span>
+            <span id="cart-subtotal" class="font-semibold text-white">R$ 0,00</span>
+          </div>
+          <div class="flex justify-between text-zinc-300">
+            <span>Taxa de entrega</span>
+            <span id="cart-fee" class="font-semibold text-white">R$ 0,00</span>
+          </div>
+          <div class="flex justify-between text-base font-black pt-1 border-t border-corujao-border">
+            <span>Total</span>
+            <span id="cart-total" class="text-corujao-yellow">R$ 0,00</span>
+          </div>
+        </div>
+        <button type="button" data-action="proceed-checkout" class="w-full py-3.5 rounded-xl bg-corujao-yellow text-black font-black text-sm hover:bg-corujao-yellowDark transition">
+          FINALIZAR PEDIDO
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODAL DE CONDIMENTOS / ADICIONAIS & SABOR -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Condimentos e adicionais">
+    <div data-action="close-modal" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-lg rounded-2xl bg-corujao-surface border border-corujao-border overflow-hidden max-h-[90vh] flex flex-col animate-fade">
+      <div class="p-4 border-b border-corujao-border flex items-start justify-between gap-3">
+        <div>
+          <span id="modal-cat" class="text-[11px] font-bold uppercase text-corujao-red"></span>
+          <h3 id="modal-title" class="text-xl font-black text-white"></h3>
+          <p id="modal-desc" class="text-xs text-zinc-300 mt-0.5"></p>
+        </div>
+        <button type="button" data-action="close-modal" class="w-9 h-9 rounded-xl bg-corujao-card border border-corujao-border text-zinc-300 hover:text-white shrink-0">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+        <div id="modal-fries-options" class="hidden space-y-2">
+          <label class="block text-xs font-bold uppercase text-corujao-yellow">Escolha o sabor da Batata Especial *</label>
+          <div id="modal-fries-buttons" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          <p id="modal-fries-error" class="hidden text-xs font-bold text-corujao-red">Selecione uma opção de sabor para continuar.</p>
+        </div>
+
+        <div id="modal-addons-section" class="hidden space-y-2">
+          <label class="block text-xs font-bold uppercase text-corujao-yellow">Condimentos / Adicionais (selecione quantos quiser)</label>
+          <div id="modal-addons-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div>
+          <label for="modal-note" class="block text-xs font-semibold text-zinc-300 mb-1">Observação do item</label>
+          <input id="modal-note" type="text" placeholder="Ex: Sem salada, maionese à parte..." class="w-full rounded-xl bg-corujao-card border border-corujao-border px-3 py-2 text-sm text-white focus:outline-none focus:border-corujao-yellow" />
+        </div>
+
+        <div id="modal-qty-row" class="flex items-center justify-between pt-2 border-t border-corujao-border">
+          <span class="text-sm font-bold text-white">Quantidade</span>
+          <div class="flex items-center gap-3">
+            <button type="button" data-action="modal-qty" data-delta="-1" class="w-9 h-9 rounded-xl bg-corujao-card border border-corujao-border font-black text-lg text-white">−</button>
+            <span id="modal-qty" class="text-base font-black w-6 text-center">1</span>
+            <button type="button" data-action="modal-qty" data-delta="1" class="w-9 h-9 rounded-xl bg-corujao-card border border-corujao-border font-black text-lg text-white">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-corujao-border bg-corujao-bg/80">
+        <button type="button" data-action="confirm-modal" class="w-full py-3.5 rounded-xl bg-corujao-yellow text-black font-black text-sm hover:bg-corujao-yellowDark transition">
+          <span id="modal-confirm-label">Adicionar ao Carrinho</span> • <span id="modal-total">R$ 0,00</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const KEYS = {
+        PRODUCTS: 'corujao_v4_products',
+        CART: 'corujao_v4_cart',
+        ORDERS: 'corujao_v4_orders',
+        SETTINGS: 'corujao_v4_settings',
+        ADMIN_AUTH: 'corujao_v4_admin_auth',
+        LAST_ORDER_ID: 'corujao_v4_last_order_id',
+        RECENT_ORDERS: 'corujao_v4_recent_orders',
+        SOUND: 'corujao_v4_admin_sound'
+      };
+
+      const CHANNEL_NAME = 'corujao_lanches_sync_v4';
+      const PIX_BRCODE_DEFAULT = '00020126330014br.gov.bcb.pix01110974177733752040000530398654040.015802BR5913Nikolas Sousa6009Sao Paulo62240520daqr3131281246907077630497AA';
+      const WA_PROOF_DEFAULT = '5585991391687';
+
+      const ORDER_STAGES = [
+        'Pedido recebido',
+        'Pagamento aguardando confirmação',
+        'Pagamento confirmado',
+        'Preparando pedido',
+        'Saiu para entrega',
+        'Pedido entregue'
+      ];
+
+      const DEFAULT_ADDONS = [
+        { id: 'add-hamburguer', name: 'Hambúrguer', priceCents: 200, active: true },
+        { id: 'add-queijo', name: 'Queijo', priceCents: 200, active: true },
+        { id: 'add-presunto', name: 'Presunto', priceCents: 200, active: true },
+        { id: 'add-bacon', name: 'Bacon', priceCents: 200, active: true },
+        { id: 'add-calabresa', name: 'Calabresa', priceCents: 200, active: true },
+        { id: 'add-ovo', name: 'Ovo', priceCents: 200, active: true },
+        { id: 'add-catupiry', name: 'Catupiry', priceCents: 200, active: true },
+        { id: 'add-frango', name: 'Frango', priceCents: 300, active: true }
+      ];
+
+      const DEFAULT_SETTINGS = {
+        brandName: 'CORUJÃO LANCHES',
+        whatsappDisplay: '98809-8931',
+        instagramHandle: 'CORUJAOLANCHES_71',
+        waProofNumber: WA_PROOF_DEFAULT,
+        pixKey: '09741777337',
+        pixBrCode: PIX_BRCODE_DEFAULT,
+        pixQrImage: '215870.jpg',
+        deliveryFeeCents: 300,
+        minOrderCents: 0,
+        promoBanner: '',
+        storeOpen: true,
+        categories: [
+          { id: 'cat-sanduiches', name: 'SANDUÍCHES', active: true },
+          { id: 'cat-pasteis', name: 'PASTÉIS', active: true },
+          { id: 'cat-bebidas', name: 'BEBIDAS', active: true },
+          { id: 'cat-batatas', name: 'BATATAS FRITAS', active: true }
+        ],
+        addons: DEFAULT_ADDONS.map(a => ({ ...a })),
+        friesFlavors: ['Bacon', 'Catupiry', 'Cheddar']
+      };
+
+      const DEFAULT_PRODUCTS = [
+        { id: 's1', category: 'SANDUÍCHES', name: 'X-Sol', priceCents: 1700, desc: 'Carne do sol, queijo coalho, milho, alface e tomate.', image: '', active: true, requiresFlavor: false },
+        { id: 's2', category: 'SANDUÍCHES', name: 'Matuto', priceCents: 1900, desc: 'Carne do sol, queijo coalho, frango, milho, alface e tomate.', image: '', active: true, requiresFlavor: false },
+        { id: 's3', category: 'SANDUÍCHES', name: 'Big Sol', priceCents: 2200, desc: 'Carne do sol, catupiry, ovo, calabresa, milho, alface e tomate.', image: '', active: true, requiresFlavor: false },
+        { id: 's4', category: 'SANDUÍCHES', name: 'X-Burger', priceCents: 700, desc: 'Pão árabe, hambúrguer, queijo e salada.', image: '', active: true, requiresFlavor: false },
+        { id: 's5', category: 'SANDUÍCHES', name: 'X-Bacon', priceCents: 800, desc: 'Pão árabe, hambúrguer, queijo e salada.', image: '', active: true, requiresFlavor: false },
+        { id: 's6', category: 'SANDUÍCHES', name: 'X-Calabresa', priceCents: 800, desc: 'Pão árabe, hambúrguer, calabresa, queijo e salada.', image: '', active: true, requiresFlavor: false },
+        { id: 's7', category: 'SANDUÍCHES', name: 'Americano', priceCents: 800, desc: 'Pão árabe, queijo, presunto, ovo e salada.', image: '', active: true, requiresFlavor: false },
+        { id: 's8', category: 'SANDUÍCHES', name: 'Bauru', priceCents: 1000, desc: 'Pão árabe, hambúrguer, queijo, presunto, ovo e salada.', image: '', active: true, requiresFlavor: false },
+        { id: 's9', category: 'SANDUÍCHES', name: 'Top Duplo', priceCents: 1700, desc: '2 carnes de hambúrguer, 2 ovos, 2 queijos, 2 presuntos, bacon, calabresa e salada.', image: '', active: true, requiresFlavor: false },
+        { id: 's10', category: 'SANDUÍCHES', name: 'Top Calabresa', priceCents: 1300, desc: 'Carne de hambúrguer, ovo, queijo, presunto, bacon, calabresa e salada.', image: '', active: true, requiresFlavor: false },
+        { id: 's11', category: 'SANDUÍCHES', name: 'X-Tudo Calabresa', priceCents: 1200, desc: 'Carne de hambúrguer, ovo, queijo, presunto, calabresa e salada.', image: '', active: true, requiresFlavor: false },
+        { id: 's12', category: 'SANDUÍCHES', name: 'X-Tudo Frango', priceCents: 1200, desc: 'Pão árabe, hambúrguer, ovo, queijo, presunto, frango e salada.', image: '', active: true, requiresFlavor: false },
+        { id: 's13', category: 'SANDUÍCHES', name: 'X-Tudo Bacon', priceCents: 1200, desc: 'Pão árabe, hambúrguer, ovo, queijo, presunto, bacon e salada.', image: '', active: true, requiresFlavor: false },
+        { id: 's14', category: 'SANDUÍCHES', name: 'Bacon X-Frango', priceCents: 1200, desc: 'Frango, bacon, queijo, presunto e salada.', image: '', active: true, requiresFlavor: false },
+        { id: 's15', category: 'SANDUÍCHES', name: 'X-Frango', priceCents: 900, desc: 'Frango, queijo e salada.', image: '', active: true, requiresFlavor: false },
+        { id: 's16', category: 'SANDUÍCHES', name: 'Top Frango', priceCents: 1500, desc: 'Frango, bacon, carne de hambúrguer, ovo, queijo, presunto e salada.', image: '', active: true, requiresFlavor: false },
+        { id: 'p1', category: 'PASTÉIS', name: 'Pastel de Carne do Sol c/ Queijo Coalho', priceCents: 1000, desc: 'Carne do sol e queijo coalho.', image: '', active: true, requiresFlavor: false },
+        { id: 'p2', category: 'PASTÉIS', name: 'Pastel de Carne do Sol c/ Catupiry e Milho', priceCents: 900, desc: 'Carne do sol, catupiry e milho.', image: '', active: true, requiresFlavor: false },
+        { id: 'p3', category: 'PASTÉIS', name: 'Pastel de Carne do Sol c/ Cheddar e Milho', priceCents: 900, desc: 'Carne do sol, cheddar e milho.', image: '', active: true, requiresFlavor: false },
+        { id: 'p4', category: 'PASTÉIS', name: 'Pastel de Frango c/ Catupiry', priceCents: 800, desc: 'Frango desfiado e catupiry cremoso.', image: '', active: true, requiresFlavor: false },
+        { id: 'p5', category: 'PASTÉIS', name: 'Pastel de Frango c/ Cheddar', priceCents: 800, desc: 'Frango desfiado e cheddar.', image: '', active: true, requiresFlavor: false },
+        { id: 'p6', category: 'PASTÉIS', name: 'Pastel de Frango c/ Bacon', priceCents: 800, desc: 'Frango desfiado e bacon crocante.', image: '', active: true, requiresFlavor: false },
+        { id: 'p7', category: 'PASTÉIS', name: 'Pastel Misto', priceCents: 700, desc: 'Presunto, queijo e orégano.', image: '', active: true, requiresFlavor: false },
+        { id: 'p8', category: 'PASTÉIS', name: 'Pastel de Calabresa c/ Queijo', priceCents: 800, desc: 'Calabresa fatiada e queijo.', image: '', active: true, requiresFlavor: false },
+        { id: 'p9', category: 'PASTÉIS', name: 'Pastel de Queijo c/ Orégano', priceCents: 700, desc: 'Queijo derretido e orégano.', image: '', active: true, requiresFlavor: false },
+        { id: 'p10', category: 'PASTÉIS', name: 'Pastel Pizza', priceCents: 800, desc: 'Presunto, queijo, tomate e orégano.', image: '', active: true, requiresFlavor: false },
+        { id: 'p11', category: 'PASTÉIS', name: 'Pastel Especial Corujão', priceCents: 1200, desc: 'Carne do sol, queijo, bacon, catupiry e milho.', image: '', active: true, requiresFlavor: false },
+        { id: 'p12', category: 'PASTÉIS', name: 'Pastel de Chocolate c/ Morango', priceCents: 900, desc: 'Chocolate cremoso e morango.', image: '', active: true, requiresFlavor: false },
+        { id: 'p13', category: 'PASTÉIS', name: 'Pastel Doce de Leite', priceCents: 800, desc: 'Doce de leite tradicional.', image: '', active: true, requiresFlavor: false },
+        { id: 'b1', category: 'BEBIDAS', name: 'Vitamina de Banana 400ml', priceCents: 800, desc: 'Copo 400ml batido na hora.', image: '', active: true, requiresFlavor: false },
+        { id: 'b2', category: 'BEBIDAS', name: 'Vitamina de Goiaba 400ml', priceCents: 800, desc: 'Copo 400ml batido na hora.', image: '', active: true, requiresFlavor: false },
+        { id: 'b3', category: 'BEBIDAS', name: 'Vitamina de Acerola 400ml', priceCents: 800, desc: 'Copo 400ml batido na hora.', image: '', active: true, requiresFlavor: false },
+        { id: 'b4', category: 'BEBIDAS', name: 'Suco de Goiaba 400ml', priceCents: 600, desc: 'Copo 400ml natural.', image: '', active: true, requiresFlavor: false },
+        { id: 'b5', category: 'BEBIDAS', name: 'Suco de Acerola 400ml', priceCents: 600, desc: 'Copo 400ml natural.', image: '', active: true, requiresFlavor: false },
+        { id: 'b6', category: 'BEBIDAS', name: 'Suco de Cajá 400ml', priceCents: 600, desc: 'Copo 400ml natural.', image: '', active: true, requiresFlavor: false },
+        { id: 'b7', category: 'BEBIDAS', name: 'Refrigerante Lata 350ml', priceCents: 600, desc: 'Coca-Cola, Guaraná ou Fanta gelados.', image: '', active: true, requiresFlavor: false },
+        { id: 'b8', category: 'BEBIDAS', name: 'Refrigerante 1L', priceCents: 1000, desc: 'Garrafa 1 litro gelada.', image: '', active: true, requiresFlavor: false },
+        { id: 'f1', category: 'BATATAS FRITAS', name: 'Batata Frita Média', priceCents: 1200, desc: 'Porção média crocante e sequinha.', image: '', active: true, requiresFlavor: false },
+        { id: 'f2', category: 'BATATAS FRITAS', name: 'Batata Frita Grande', priceCents: 1800, desc: 'Porção grande para compartilhar.', image: '', active: true, requiresFlavor: false },
+        { id: 'f3', category: 'BATATAS FRITAS', name: 'Batata Especial', priceCents: 2200, desc: 'Porção especial com cobertura. Escolha obrigatória de sabor.', image: '', active: true, requiresFlavor: true }
+      ];
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatBRL(cents) {
+        const val = Number.isFinite(Number(cents)) ? Number(cents) : 0;
+        return (val / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function parseReaisToCents(raw) {
+        const normalized = String(raw ?? '').trim().replace(',', '.').replace(/[^\d.]/g, '');
+        const num = Number.parseFloat(normalized);
+        if (!Number.isFinite(num) || num < 0) return 0;
+        return Math.round(num * 100);
+      }
+
+      function normalizePhone(phone) {
+        return String(phone || '').replace(/\D/g, '');
+      }
+
+      function formatDateTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      }
+
+      function safeReadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeWriteStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      async function syncOrders(ordersSnapshot) {
+        return ordersSnapshot;
+      }
+
+      function getCategorySvg(cat) {
+        const c = String(cat || '').toUpperCase();
+        if (c.includes('PAST')) {
+          return '<svg viewBox="0 0 36 36" class="w-8 h-8" fill="none"><path d="M5 24C5 14 11 9 18 9C25 9 31 14 31 24H5Z" fill="#facc15" stroke="#ef4444" stroke-width="2"/><path d="M4 24H32" stroke="#eab308" stroke-width="2.5" stroke-linecap="round"/></svg>';
+        }
+        if (c.includes('BEB')) {
+          return '<svg viewBox="0 0 36 36" class="w-8 h-8" fill="none"><path d="M11 8H25L23 30H13L11 8Z" fill="#ef4444" stroke="#facc15" stroke-width="2"/><path d="M19 8L23 4" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+        }
+        if (c.includes('BAT')) {
+          return '<svg viewBox="0 0 36 36" class="w-8 h-8" fill="none"><path d="M9 16H27L25 30H11L9 16Z" fill="#ef4444" stroke="#facc15" stroke-width="2"/><path d="M12 16V9M16 16V7M20 16V8M24 16V10" stroke="#facc15" stroke-width="2.6" stroke-linecap="round"/></svg>';
+        }
+        return '<svg viewBox="0 0 36 36" class="w-8 h-8" fill="none"><path d="M7 14C7 9 12 7 18 7C24 7 29 9 29 14H7Z" fill="#facc15"/><rect x="6" y="16" width="24" height="5" rx="2.5" fill="#ef4444"/><path d="M7 23H29V26C29 28.5 25 30 18 30C11 30 7 28.5 7 26V23Z" fill="#eab308"/></svg>';
+      }
+
+      function sanitizeSettings(raw) {
+        const base = { ...DEFAULT_SETTINGS, ...(raw && typeof raw === 'object' ? raw : {}) };
+        base.deliveryFeeCents = Math.max(0, Math.round(Number(base.deliveryFeeCents) || 0));
+        base.minOrderCents = Math.max(0, Math.round(Number(base.minOrderCents) || 0));
+        base.categories = Array.isArray(base.categories) && base.categories.length
+          ? base.categories.map((c, i) => typeof c === 'object' && c !== null
+              ? { id: String(c.id || `cat-${i}`), name: String(c.name || '').trim().toUpperCase(), active: c.active !== false }
+              : { id: `cat-${i}`, name: String(c).trim().toUpperCase(), active: true }).filter(c => c.name)
+          : DEFAULT_SETTINGS.categories.map(c => ({ ...c }));
+        base.addons = Array.isArray(base.addons) && base.addons.length
+          ? base.addons.map((a, i) => ({
+              id: String(a.id || `add-${i}`),
+              name: String(a.name || '').trim(),
+              priceCents: Math.max(0, Math.round(Number(a.priceCents) || 0)),
+              active: a.active !== false
+            })).filter(a => a.name)
+          : DEFAULT_ADDONS.map(a => ({ ...a }));
+        base.friesFlavors = Array.isArray(base.friesFlavors) && base.friesFlavors.length
+          ? base.friesFlavors.map(f => String(f).trim()).filter(Boolean)
+          : [...DEFAULT_SETTINGS.friesFlavors];
+        return base;
+      }
+
+      function sanitizeProducts(raw) {
+        if (!Array.isArray(raw) || !raw.length) return DEFAULT_PRODUCTS.map(p => ({ ...p }));
+        return raw.map((p, i) => ({
+          id: String(p.id || `p-${i}`),
+          category: String(p.category || 'SANDUÍCHES'),
+          name: String(p.name || 'Item'),
+          priceCents: Math.max(0, Math.round(Number(p.priceCents) || 0)),
+          desc: String(p.desc || ''),
+          image: String(p.image || ''),
+          active: p.active !== false,
+          requiresFlavor: Boolean(p.requiresFlavor)
+        }));
+      }
+
+      function sanitizeCart(raw) {
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(i => i && typeof i === 'object').map((i, idx) => ({
+          uid: String(i.uid || `uid-${idx}`),
+          productId: String(i.productId || ''),
+          name: String(i.name || 'Item'),
+          basePriceCents: Math.max(0, Math.round(Number(i.basePriceCents) || 0)),
+          addons: Array.isArray(i.addons) ? i.addons.map(a => ({ id: String(a.id || ''), name: String(a.name || ''), priceCents: Math.max(0, Math.round(Number(a.priceCents) || 0)) })) : [],
+          flavor: i.flavor ? String(i.flavor) : null,
+          note: String(i.note || ''),
+          qty: Math.max(1, Math.round(Number(i.qty) || 1))
+        }));
+      }
+
+      function sanitizeOrders(raw) {
+        if (!Array.isArray(raw)) return [];
+        return raw.filter(o => o && typeof o === 'object' && o.id).map(o => ({
+          id: String(o.id),
+          createdAt: String(o.createdAt || new Date().toISOString()),
+          stageTimestamps: o.stageTimestamps && typeof o.stageTimestamps === 'object' ? o.stageTimestamps : {},
+          customer: {
+            name: String(o.customer?.name || ''),
+            phone: String(o.customer?.phone || ''),
+            phoneDigits: normalizePhone(o.customer?.phoneDigits || o.customer?.phone || '')
+          },
+          mode: o.mode === 'pickup' ? 'pickup' : 'delivery',
+          address: o.address && typeof o.address === 'object' ? {
+            address: String(o.address.address || ''),
+            neighborhood: String(o.address.neighborhood || ''),
+            reference: String(o.address.reference || '')
+          } : null,
+          notes: String(o.notes || ''),
+          items: sanitizeCart(o.items),
+          subtotalCents: Math.max(0, Math.round(Number(o.subtotalCents) || 0)),
+          deliveryFeeCents: Math.max(0, Math.round(Number(o.deliveryFeeCents) || 0)),
+          adjustmentCents: Math.round(Number(o.adjustmentCents) || 0),
+          totalCents: Math.max(0, Math.round(Number(o.totalCents) || 0)),
+          paymentConfirmed: Boolean(o.paymentConfirmed),
+          stageIndex: Number.isFinite(Number(o.stageIndex)) ? Number(o.stageIndex) : 1,
+          adminModified: Boolean(o.adminModified),
+          clientChangeStatus: ['pending', 'accepted', 'disputed'].includes(o.clientChangeStatus) ? o.clientChangeStatus : 'none',
+          changeHistory: Array.isArray(o.changeHistory) ? o.changeHistory.slice(0, 12) : []
+        }));
+      }
+
+      const state = {
+        view: 'menu',
+        category: 'TODOS',
+        search: '',
+        checkoutMode: 'delivery',
+        currentPixOrderId: null,
+        trackingQuery: '',
+        adminAuthenticated: false,
+        adminTab: 'orders',
+        adminSound: localStorage.getItem(KEYS.SOUND) !== 'false',
+        adminProdSearch: '',
+        adminProdCatFilter: 'TODOS',
+        adminNewOrdersCount: 0,
+        lastKnownOrderIds: [],
+        lastSyncAt: null,
+        pollTimer: null,
+        liveEditDraft: null,
+        settings: sanitizeSettings(safeReadStorage(KEYS.SETTINGS, DEFAULT_SETTINGS)),
+        products: sanitizeProducts(safeReadStorage(KEYS.PRODUCTS, DEFAULT_PRODUCTS)),
+        cart: sanitizeCart(safeReadStorage(KEYS.CART, [])),
+        orders: sanitizeOrders(safeReadStorage(KEYS.ORDERS, [])),
+        recentOrderIds: Array.isArray(safeReadStorage(KEYS.RECENT_ORDERS, [])) ? safeReadStorage(KEYS.RECENT_ORDERS, []) : [],
+        modal: {
+          mode: 'add',
+          cartItemUid: null,
+          product: null,
+          flavor: null,
+          selectedAddonIds: new Set(),
+          note: '',
+          qty: 1
+        }
+      };
+
+      state.lastKnownOrderIds = state.orders.map(o => o.id);
+
+      let channel = null;
+      try {
+        if ('BroadcastChannel' in window) {
+          channel = new BroadcastChannel(CHANNEL_NAME);
+          channel.onmessage = (ev) => {
+            if (ev?.data?.type === 'sync') pullLatestFromStorage('BroadcastChannel');
+          };
+        }
+      } catch {
+        channel = null;
+      }
+
+      function broadcast() {
+        try { channel?.postMessage({ type: 'sync', at: Date.now() }); } catch {}
+      }
+
+      function playNotificationBeep() {
+        if (!state.adminSound) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.34);
+        } catch {}
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        const styles = type === 'error'
+          ? 'bg-corujao-red text-white border-red-300'
+          : type === 'success'
+            ? 'bg-emerald-500 text-black border-emerald-200'
+            : 'bg-corujao-card text-corujao-yellow border-corujao-yellow/60';
+        el.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs font-extrabold shadow-xl animate-fade ${styles}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      function copyToClipboard(text, label) {
+        const val = String(text || '');
+        if (!val) return;
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(val).then(() => showToast(`${label} copiado!`, 'success')).catch(() => fallbackCopy(val, label));
+        } else {
+          fallbackCopy(val, label);
+        }
+      }
+
+      function fallbackCopy(val, label) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = val;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(`${label} copiado!`, 'success');
+        } catch {
+          showToast('Não foi possível copiar automaticamente.', 'error');
+        }
+      }
+
+      function getActiveCategories() {
+        return state.settings.categories.filter(c => c.active !== false);
+      }
+
+      function getActiveAddons() {
+        return state.settings.addons.filter(a => a.active !== false);
+      }
+
+      function reconcileCartWithCatalog() {
+        const activeAddonMap = new Map(getActiveAddons().map(a => [a.id, a]));
+        const productMap = new Map(state.products.map(p => [p.id, p]));
+        let changed = false;
+
+        const nextCart = [];
+        for (const item of state.cart) {
+          const prod = productMap.get(item.productId);
+          if (prod && prod.active === false) {
+            changed = true;
+            continue;
+          }
+          const basePriceCents = prod ? prod.priceCents : item.basePriceCents;
+          const name = prod ? prod.name : item.name;
+          const reconciledAddons = (item.addons || [])
+            .filter(a => activeAddonMap.has(a.id))
+            .map(a => {
+              const catalogAddon = activeAddonMap.get(a.id);
+              return { id: catalogAddon.id, name: catalogAddon.name, priceCents: catalogAddon.priceCents };
+            });
+
+          if (basePriceCents !== item.basePriceCents || reconciledAddons.length !== (item.addons || []).length) {
+            changed = true;
+          }
+
+          nextCart.push({
+            ...item,
+            name,
+            basePriceCents,
+            addons: reconciledAddons
+          });
+        }
+
+        state.cart = nextCart;
+        if (changed) {
+          safeWriteStorage(KEYS.CART, state.cart);
+        }
+      }
+
+      function itemUnitCents(item) {
+        const addonsSum = (item.addons || []).reduce((acc, a) => acc + (Number(a.priceCents) || 0), 0);
+        return (Number(item.basePriceCents) || 0) + addonsSum;
+      }
+
+      function getCartSubtotalCents() {
+        return state.cart.reduce((sum, item) => sum + itemUnitCents(item) * (Number(item.qty) || 1), 0);
+      }
+
+      function getDeliveryFeeCents(mode = state.checkoutMode) {
+        if (state.cart.length === 0) return 0;
+        return mode === 'pickup' ? 0 : state.settings.deliveryFeeCents;
+      }
+
+      function switchView(viewName) {
+        state.view = viewName;
+        for (const v of ['menu', 'checkout', 'pix', 'tracking', 'admin']) {
+          document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== viewName);
+        }
+        if (viewName === 'checkout') renderCheckout();
+        if (viewName === 'pix') renderPix();
+        if (viewName === 'tracking') renderTracking();
+        if (viewName === 'admin') {
+          if (state.adminAuthenticated) {
+            state.adminNewOrdersCount = 0;
+            renderAdmin();
+          } else {
+            document.getElementById('admin-login-box').classList.remove('hidden');
+            document.getElementById('admin-dashboard').classList.add('hidden');
+          }
+        }
+        updateBadges();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderHeaderAndBranding() {
+        const s = state.settings;
+        document.getElementById('header-brand-title').textContent = s.brandName;
+        document.getElementById('hero-brand-name').textContent = s.brandName;
+        document.getElementById('pix-brand-label').textContent = s.brandName;
+        document.title = `${s.brandName} — Pedidos Online`;
+
+        const waDigits = normalizePhone(s.whatsappDisplay) || '5585988098931';
+        const waHref = waDigits.startsWith('55') ? `https://wa.me/${waDigits}` : `https://wa.me/55${waDigits}`;
+        document.getElementById('header-wa-display').textContent = s.whatsappDisplay;
+        document.getElementById('mobile-wa-display').textContent = s.whatsappDisplay;
+        document.getElementById('header-wa-link').href = waHref;
+        document.getElementById('mobile-wa-link').href = waHref;
+
+        const igClean = String(s.instagramHandle || 'CORUJAOLANCHES_71').replace(/^@/, '');
+        document.getElementById('header-ig-display').textContent = igClean;
+        document.getElementById('mobile-ig-display').textContent = `@${igClean}`;
+        document.getElementById('header-ig-link').href = `https://instagram.com/${igClean}`;
+        document.getElementById('mobile-ig-link').href = `https://instagram.com/${igClean}`;
+
+        const badge = document.getElementById('store-status-badge');
+        if (s.storeOpen) {
+          badge.textContent = 'ABERTO';
+          badge.className = 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 leading-none';
+        } else {
+          badge.textContent = 'FECHADO';
+          badge.className = 'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-corujao-red/20 text-red-300 border border-corujao-red/50 leading-none';
+        }
+
+        document.getElementById('closed-banner').classList.toggle('hidden', Boolean(s.storeOpen));
+        const promo = document.getElementById('promo-banner');
+        if (s.promoBanner && s.promoBanner.trim()) {
+          promo.textContent = s.promoBanner.trim();
+          promo.classList.remove('hidden');
+        } else {
+          promo.classList.add('hidden');
+        }
+      }
+
+      function renderCategoryTabs() {
+        const cats = getActiveCategories();
+        const tabs = [{ name: 'TODOS' }, ...cats];
+        document.getElementById('category-tabs').innerHTML = tabs.map(c => {
+          const active = state.category === c.name;
+          return `<button type="button" data-action="select-category" data-category="${escapeHtml(c.name)}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${active ? 'bg-corujao-yellow text-black' : 'bg-corujao-surface border border-corujao-border text-zinc-300 hover:border-corujao-yellow/60'}">${escapeHtml(c.name)}</button>`;
+        }).join('');
+      }
+
+      function renderMenu() {
+        renderCategoryTabs();
+        const q = state.search.trim().toLowerCase();
+        const activeCatNames = new Set(getActiveCategories().map(c => c.name));
+        const filtered = state.products.filter(p => {
+          if (p.active === false) return false;
+          if (activeCatNames.size && !activeCatNames.has(p.category)) return false;
+          if (state.category !== 'TODOS' && p.category !== state.category) return false;
+          if (q && !`${p.name} ${p.desc} ${p.category}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const grid = document.getElementById('menu-grid');
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="col-span-full rounded-2xl bg-corujao-surface border border-corujao-border p-8 text-center text-sm text-zinc-400">Nenhum item encontrado para "${escapeHtml(state.search)}".</div>`;
+        } else {
+          grid.innerHTML = filtered.map(p => {
+            const imgHtml = p.image
+              ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-20 h-20 rounded-xl object-cover border border-corujao-border shrink-0" onerror="this.style.display='none'" />`
+              : `<div class="w-20 h-20 rounded-xl bg-corujao-card border border-corujao-border flex items-center justify-center shrink-0">${getCategorySvg(p.category)}</div>`;
+
+            return `
+              <article class="rounded-2xl bg-corujao-surface border border-corujao-border hover:border-corujao-yellow/60 p-4 flex flex-col justify-between gap-4 transition">
+                <div class="flex items-start gap-3.5">
+                  ${imgHtml}
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-corujao-card text-corujao-yellow border border-corujao-border">${escapeHtml(p.category)}</span>
+                      ${p.requiresFlavor ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-corujao-red/20 text-red-300 border border-corujao-red/40">Sabor obrigatório</span>` : ''}
+                    </div>
+                    <h3 class="font-black text-base text-white leading-snug">${escapeHtml(p.name)}</h3>
+                    <p class="text-xs text-zinc-300 line-clamp-2">${escapeHtml(p.desc)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-3 pt-2 border-t border-corujao-border/70">
+                  <span class="text-lg font-black text-corujao-yellow">${formatBRL(p.priceCents)}</span>
+                  <button type="button" data-action="add-product" data-id="${escapeHtml(p.id)}" class="px-4 py-2.5 rounded-xl bg-corujao-yellow hover:bg-corujao-yellowDark text-black font-black text-xs active:scale-95 transition">
+                    Adicionar ao Carrinho
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join('');
+        }
+
+        const addons = getActiveAddons();
+        document.getElementById('addons-showcase').innerHTML = addons.map(a => `
+          <div class="rounded-xl bg-corujao-card border border-corujao-border px-3 py-2.5 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-white truncate">${escapeHtml(a.name)}</span>
+            <span class="text-xs font-black text-corujao-yellow shrink-0">+${formatBRL(a.priceCents)}</span>
+          </div>
+        `).join('');
+      }
+
+      function updateBadges() {
+        const count = state.cart.reduce((s, i) => s + (Number(i.qty) || 1), 0);
+        const subtotal = getCartSubtotalCents();
+        document.getElementById('header-cart-count').textContent = String(count);
+        document.getElementById('header-cart-subtotal').textContent = formatBRL(subtotal);
+        document.getElementById('hero-cart-count').textContent = String(count);
+        document.getElementById('bar-cart-count').textContent = String(count);
+        document.getElementById('bar-cart-total').textContent = formatBRL(subtotal + getDeliveryFeeCents(state.checkoutMode));
+
+        const recentCount = state.recentOrderIds.length;
+        const tBadge = document.getElementById('header-tracking-badge');
+        tBadge.textContent = String(recentCount);
+        tBadge.classList.toggle('hidden', recentCount === 0);
+
+        const aBadge = document.getElementById('header-admin-new-badge');
+        aBadge.textContent = String(state.adminNewOrdersCount);
+        aBadge.classList.toggle('hidden', state.adminNewOrdersCount === 0);
+      }
+
+      function renderCart() {
+        reconcileCartWithCatalog();
+        const box = document.getElementById('cart-items');
+        if (!state.cart.length) {
+          box.innerHTML = `<div class="rounded-2xl bg-corujao-card border border-corujao-border p-6 text-center text-sm text-zinc-400">Seu carrinho está vazio.</div>`;
+        } else {
+          box.innerHTML = state.cart.map(item => {
+            const unit = itemUnitCents(item);
+            const addonsTxt = (item.addons || []).map(a => `${a.name} (+${formatBRL(a.priceCents)})`).join(', ');
+            return `
+              <div class="rounded-xl bg-corujao-card border border-corujao-border p-3 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-sm text-white">${escapeHtml(item.name)}</div>
+                    ${item.flavor ? `<div class="text-[11px] font-bold text-corujao-yellow">Sabor: ${escapeHtml(item.flavor)}</div>` : ''}
+                    ${addonsTxt ? `<div class="text-[11px] text-emerald-300">Condimentos / Adicionais: ${escapeHtml(addonsTxt)}</div>` : ''}
+                    ${item.note ? `<div class="text-[11px] text-zinc-400">Obs: ${escapeHtml(item.note)}</div>` : ''}
+                  </div>
+                  <button type="button" data-action="remove-cart-item" data-uid="${escapeHtml(item.uid)}" class="text-xs text-zinc-400 hover:text-corujao-red">✕</button>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                  <div class="flex items-center gap-2">
+                    <button type="button" data-action="cart-qty" data-uid="${escapeHtml(item.uid)}" data-delta="-1" class="w-7 h-7 rounded-lg bg-corujao-surface border border-corujao-border font-black text-sm">−</button>
+                    <span class="text-xs font-black w-5 text-center">${item.qty}</span>
+                    <button type="button" data-action="cart-qty" data-uid="${escapeHtml(item.uid)}" data-delta="1" class="w-7 h-7 rounded-lg bg-corujao-surface border border-corujao-border font-black text-sm">+</button>
+                    <button type="button" data-action="edit-cart-condiments" data-uid="${escapeHtml(item.uid)}" class="ml-1 px-2.5 py-1 rounded-lg border border-corujao-yellow/60 text-corujao-yellow hover:bg-corujao-yellow hover:text-black text-[11px] font-bold transition">
+                      Condimentos / Adicionais
+                    </button>
+                  </div>
+                  <span class="text-sm font-black text-corujao-yellow">${formatBRL(unit * item.qty)}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const sub = getCartSubtotalCents();
+        const fee = getDeliveryFeeCents(state.checkoutMode);
+        document.getElementById('cart-subtotal').textContent = formatBRL(sub);
+        document.getElementById('cart-fee').textContent = formatBRL(fee);
+        document.getElementById('cart-total').textContent = formatBRL(sub + fee);
+        updateBadges();
+      }
+
+      function openCart() {
+        renderCart();
+        document.getElementById('cart-drawer').classList.remove('hidden');
+      }
+
+      function closeCart() {
+        document.getElementById('cart-drawer').classList.add('hidden');
+      }
+
+      function directAddToCart(product) {
+        if (!state.settings.storeOpen) {
+          showToast('A loja está fechada para novos pedidos no momento.', 'error');
+          return;
+        }
+        const existing = state.cart.find(i =>
+          i.productId === product.id &&
+          !i.flavor &&
+          (!i.addons || i.addons.length === 0) &&
+          !i.note
+        );
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          state.cart.push({
+            uid: `${product.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            productId: product.id,
+            name: product.name,
+            basePriceCents: product.priceCents,
+            addons: [],
+            flavor: null,
+            note: '',
+            qty: 1
+          });
+        }
+        safeWriteStorage(KEYS.CART, state.cart);
+        updateBadges();
+        showToast(`${product.name} adicionado ao carrinho!`, 'success');
+      }
+
+      function openProductModal(product, opts = {}) {
+        const m = state.modal;
+        m.mode = opts.mode || 'add';
+        m.cartItemUid = opts.cartItemUid || null;
+        m.product = product;
+        m.flavor = opts.flavor || null;
+        m.selectedAddonIds = new Set(opts.addonIds || []);
+        m.note = opts.note || '';
+        m.qty = opts.qty || 1;
+
+        document.getElementById('modal-cat').textContent = product.category;
+        document.getElementById('modal-title').textContent = product.name;
+        document.getElementById('modal-desc').textContent = product.desc;
+        document.getElementById('modal-note').value = m.note;
+        document.getElementById('modal-qty').textContent = String(m.qty);
+        document.getElementById('modal-qty-row').classList.toggle('hidden', m.mode === 'edit-cart');
+        document.getElementById('modal-confirm-label').textContent = m.mode === 'edit-cart' ? 'Salvar Condimentos' : 'Adicionar ao Carrinho';
+
+        const friesBox = document.getElementById('modal-fries-options');
+        document.getElementById('modal-fries-error').classList.add('hidden');
+        if (product.requiresFlavor) {
+          friesBox.classList.remove('hidden');
+          document.getElementById('modal-fries-buttons').innerHTML = state.settings.friesFlavors.map(f => {
+            const active = m.flavor === f;
+            return `<button type="button" data-action="select-flavor" data-flavor="${escapeHtml(f)}" class="py-2.5 px-3 rounded-xl text-xs font-extrabold border transition ${active ? 'border-corujao-yellow bg-corujao-yellow text-black' : 'border-corujao-border bg-corujao-card text-white hover:border-corujao-yellow/60'}">${escapeHtml(f)}</button>`;
+          }).join('');
+        } else {
+          friesBox.classList.add('hidden');
+        }
+
+        const addons = getActiveAddons();
+        const addonsSec = document.getElementById('modal-addons-section');
+        if (addons.length) {
+          addonsSec.classList.remove('hidden');
+          document.getElementById('modal-addons-list').innerHTML = addons.map(a => {
+            const checked = m.selectedAddonIds.has(a.id);
+            return `
+              <label class="flex items-center justify-between gap-2 rounded-xl border p-2.5 text-xs cursor-pointer transition ${checked ? 'border-corujao-yellow bg-corujao-yellow/10' : 'border-corujao-border bg-corujao-card'}">
+                <span class="flex items-center gap-2 font-bold text-white">
+                  <input type="checkbox" data-action="toggle-addon" data-id="${escapeHtml(a.id)}" ${checked ? 'checked' : ''} class="accent-yellow-400 w-4 h-4" />
+                  ${escapeHtml(a.name)}
+                </span>
+                <span class="font-black text-corujao-yellow">+${formatBRL(a.priceCents)}</span>
+              </label>
+            `;
+          }).join('');
+        } else {
+          addonsSec.classList.add('hidden');
+        }
+
+        updateModalTotal();
+        const modalEl = document.getElementById('product-modal');
+        modalEl.classList.remove('hidden');
+        modalEl.classList.add('flex');
+      }
+
+      function closeModal() {
+        const modalEl = document.getElementById('product-modal');
+        modalEl.classList.add('hidden');
+        modalEl.classList.remove('flex');
+      }
+
+      function updateModalTotal() {
+        const m = state.modal;
+        if (!m.product) return;
+        const addonsMap = new Map(getActiveAddons().map(a => [a.id, a]));
+        const addonsCents = Array.from(m.selectedAddonIds).reduce((s, id) => s + (addonsMap.get(id)?.priceCents || 0), 0);
+        const total = (m.product.priceCents + addonsCents) * m.qty;
+        document.getElementById('modal-total').textContent = formatBRL(total);
+      }
+
+      function confirmModal() {
+        const m = state.modal;
+        if (!m.product) return;
+        if (m.product.requiresFlavor && !m.flavor) {
+          document.getElementById('modal-fries-error').classList.remove('hidden');
+          return;
+        }
+        const addonsMap = new Map(getActiveAddons().map(a => [a.id, a]));
+        const chosenAddons = Array.from(m.selectedAddonIds)
+          .map(id => addonsMap.get(id))
+          .filter(Boolean)
+          .map(a => ({ id: a.id, name: a.name, priceCents: a.priceCents }));
+        const note = document.getElementById('modal-note').value.trim();
+
+        if (m.mode === 'edit-cart' && m.cartItemUid) {
+          const item = state.cart.find(i => i.uid === m.cartItemUid);
+          if (item) {
+            item.addons = chosenAddons;
+            item.flavor = m.flavor;
+            item.note = note;
+          }
+        } else {
+          state.cart.push({
+            uid: `${m.product.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            productId: m.product.id,
+            name: m.product.name,
+            basePriceCents: m.product.priceCents,
+            addons: chosenAddons,
+            flavor: m.flavor,
+            note,
+            qty: m.qty
+          });
+        }
+
+        safeWriteStorage(KEYS.CART, state.cart);
+        closeModal();
+        renderCart();
+        showToast(m.mode === 'edit-cart' ? 'Condimentos atualizados!' : `${m.product.name} adicionado ao carrinho!`, 'success');
+      }
+
+      function renderCheckout() {
+        reconcileCartWithCatalog();
+        const isPickup = state.checkoutMode === 'pickup';
+        document.getElementById('mode-delivery').className = isPickup
+          ? 'p-3.5 rounded-xl border border-corujao-border bg-corujao-card text-left transition'
+          : 'p-3.5 rounded-xl border-2 border-corujao-yellow bg-corujao-yellow/10 text-left transition';
+        document.getElementById('mode-pickup').className = isPickup
+          ? 'p-3.5 rounded-xl border-2 border-corujao-yellow bg-corujao-yellow/10 text-left transition'
+          : 'p-3.5 rounded-xl border border-corujao-border bg-corujao-card text-left transition';
+        document.getElementById('delivery-fields').classList.toggle('hidden', isPickup);
+
+        document.getElementById('checkout-items').innerHTML = state.cart.map(i => {
+          const addonsTxt = (i.addons || []).map(a => a.name).join(', ');
+          return `
+            <div class="flex justify-between gap-2 text-xs">
+              <div>
+                <div class="font-bold text-white">${i.qty}x ${escapeHtml(i.name)}</div>
+                ${i.flavor ? `<div class="text-corujao-yellow">Sabor: ${escapeHtml(i.flavor)}</div>` : ''}
+                ${addonsTxt ? `<div class="text-emerald-300">+ ${escapeHtml(addonsTxt)}</div>` : ''}
+              </div>
+              <span class="font-black text-corujao-yellow">${formatBRL(itemUnitCents(i) * i.qty)}</span>
+            </div>
+          `;
+        }).join('');
+
+        const sub = getCartSubtotalCents();
+        const fee = getDeliveryFeeCents(state.checkoutMode);
+        document.getElementById('chk-subtotal').textContent = formatBRL(sub);
+        document.getElementById('chk-fee').textContent = formatBRL(fee);
+        document.getElementById('chk-total').textContent = formatBRL(sub + fee);
+      }
+
+      function buildWhatsAppProofMessage(order) {
+        const lines = [
+          `🦉 *${state.settings.brandName} — Pedido Confirmado!*`,
+          `Código: *${order.id}*`,
+          `Cliente: ${order.customer.name} (${order.customer.phone})`,
+          `Modalidade: ${order.mode === 'pickup' ? 'Retirada no Local' : 'Entrega (Delivery)'}`
+        ];
+        if (order.mode === 'delivery' && order.address) {
+          lines.push(`Endereço: ${order.address.address} — ${order.address.neighborhood}`);
+        }
+        lines.push('', '*Itens:*');
+        for (const item of order.items) {
+          const extras = [];
+          if (item.flavor) extras.push(`Sabor: ${item.flavor}`);
+          if (item.addons?.length) extras.push(`Adicionais: ${item.addons.map(a => a.name).join(', ')}`);
+          if (item.note) extras.push(`Obs: ${item.note}`);
+          lines.push(`• ${item.qty}x ${item.name}${extras.length ? ` (${extras.join(' | ')})` : ''} — ${formatBRL(itemUnitCents(item) * item.qty)}`);
+        }
+        lines.push('', `Subtotal: ${formatBRL(order.subtotalCents)}`, `Taxa de entrega: ${formatBRL(order.deliveryFeeCents)}`);
+        if (order.adjustmentCents) lines.push(`Ajuste/Desconto: ${formatBRL(order.adjustmentCents)}`);
+        lines.push(`*Total PIX: ${formatBRL(order.totalCents)}*`);
+        if (order.notes) lines.push(`Observações: ${order.notes}`);
+        lines.push('', `📎 Vou enviar o comprovante do pedido *${order.id}* em seguida.`);
+        return lines.join('\n');
+      }
+
+      function drawStaticQrFallback(canvas, text) {
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const size = canvas.width;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        const cells = 21;
+        const cell = Math.floor((size - 24) / cells);
+        const offset = Math.floor((size - cell * cells) / 2);
+        let hash = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+          hash ^= text.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        ctx.fillStyle = '#09090b';
+        const drawFinder = (gx, gy) => {
+          ctx.fillRect(offset + gx * cell, offset + gy * cell, cell * 7, cell * 7);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(offset + (gx + 1) * cell, offset + (gy + 1) * cell, cell * 5, cell * 5);
+          ctx.fillStyle = '#09090b';
+          ctx.fillRect(offset + (gx + 2) * cell, offset + (gy + 2) * cell, cell * 3, cell * 3);
+        };
+        drawFinder(0, 0);
+        drawFinder(cells - 7, 0);
+        drawFinder(0, cells - 7);
+        for (let r = 0; r < cells; r++) {
+          for (let c = 0; c < cells; c++) {
+            const inFinder = (r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8);
+            if (inFinder) continue;
+            const bit = ((hash >>> ((r * cells + c) % 24)) ^ (r * 13 + c * 7)) & 1;
+            if (bit) ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+          }
+        }
+      }
+
+      function renderPix() {
+        const order = state.orders.find(o => o.id === state.currentPixOrderId) || state.orders[0];
+        if (!order) return;
+        const s = state.settings;
+        document.getElementById('pix-order-id').textContent = order.id;
+        document.getElementById('pix-amount').textContent = formatBRL(order.totalCents);
+        document.getElementById('pix-amount-inline').textContent = formatBRL(order.totalCents);
+        document.getElementById('pix-key-display').textContent = s.pixKey;
+        document.getElementById('pix-brcode-display').textContent = s.pixBrCode;
+
+        const canvas = document.getElementById('pix-qr-canvas');
+        const img = document.getElementById('pix-qr-img');
+        drawStaticQrFallback(canvas, s.pixBrCode || s.pixKey);
+        img.onload = () => {
+          img.classList.remove('hidden');
+          canvas.classList.add('hidden');
+        };
+        img.onerror = () => {
+          img.classList.add('hidden');
+          canvas.classList.remove('hidden');
+        };
+        img.src = s.pixQrImage || '215870.jpg';
+
+        const msg = buildWhatsAppProofMessage(order);
+        document.getElementById('whatsapp-message-preview').textContent = msg;
+        const proofNum = normalizePhone(s.waProofNumber) || WA_PROOF_DEFAULT;
+        document.getElementById('whatsapp-proof-link').href = `https://wa.me/${proofNum}?text=${encodeURIComponent(msg)}`;
+      }
+
+      function pushRecentOrder(orderId) {
+        state.recentOrderIds = [orderId, ...state.recentOrderIds.filter(id => id !== orderId)].slice(0, 6);
+        safeWriteStorage(KEYS.RECENT_ORDERS, state.recentOrderIds);
+      }
+
+      function renderRecentChips() {
+        const box = document.getElementById('recent-orders-chips');
+        if (!state.recentOrderIds.length) {
+          box.innerHTML = `<span class="text-xs text-zinc-400">Nenhum pedido recente neste navegador.</span>`;
+          return;
+        }
+        box.innerHTML = state.recentOrderIds.map(id => {
+          const o = state.orders.find(x => x.id === id);
+          const stageLabel = o ? (o.stageIndex === -1 ? 'Cancelado' : ORDER_STAGES[o.stageIndex] || '') : '';
+          return `<button type="button" data-action="quick-track" data-id="${escapeHtml(id)}" class="px-3 py-1.5 rounded-xl bg-corujao-card border border-corujao-border hover:border-corujao-yellow text-xs font-bold text-white">${escapeHtml(id)}${stageLabel ? ` • <span class="text-corujao-yellow">${escapeHtml(stageLabel)}</span>` : ''}</button>`;
+        }).join('');
+      }
+
+      function renderTracking() {
+        renderRecentChips();
+        const q = (state.trackingQuery || localStorage.getItem(KEYS.LAST_ORDER_ID) || '').trim().toLowerCase();
+        if (q && !document.getElementById('tracking-input').value) {
+          document.getElementById('tracking-input').value = q;
+        }
+        const qDigits = normalizePhone(q);
+        const matches = state.orders.filter(o => {
+          if (!q) return o.id === state.recentOrderIds[0];
+          const idMatch = o.id.toLowerCase().includes(q.replace(/^#/, ''));
+          const phoneMatch = qDigits && o.customer.phoneDigits.includes(qDigits);
+          return idMatch || phoneMatch;
+        });
+
+        const box = document.getElementById('tracking-result');
+        if (!matches.length) {
+          box.innerHTML = `<div class="rounded-2xl bg-corujao-surface border border-corujao-border p-6 text-center text-sm text-zinc-400">Nenhum pedido encontrado. Verifique o código ou WhatsApp.</div>`;
+          return;
+        }
+
+        const order = matches[0];
+        const cancelled = order.stageIndex === -1;
+        const ts = order.stageTimestamps || {};
+        const latestDiff = order.changeHistory && order.changeHistory[0];
+        const proofNum = normalizePhone(state.settings.waProofNumber) || WA_PROOF_DEFAULT;
+        const contestMsg = encodeURIComponent(`Olá! Sobre o pedido ${order.id}, gostaria de verificar a alteração feita pela equipe.`);
+        const contestUrl = `https://wa.me/${proofNum}?text=${contestMsg}`;
+
+        const changeBanner = order.adminModified ? `
+          <div class="rounded-2xl border-2 ${order.clientChangeStatus === 'accepted' ? 'border-emerald-500/60 bg-emerald-500/10' : order.clientChangeStatus === 'disputed' ? 'border-corujao-red bg-corujao-red/15' : 'border-corujao-yellow bg-amber-500/15'} p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-black text-sm ${order.clientChangeStatus === 'accepted' ? 'text-emerald-300' : order.clientChangeStatus === 'disputed' ? 'text-red-300' : 'text-corujao-yellow'}">
+                ${order.clientChangeStatus === 'accepted' ? '✓ Alteração aceita por você' : order.clientChangeStatus === 'disputed' ? '⚠ Alteração contestada via WhatsApp' : '⚡ Seu pedido foi alterado ao vivo pelo Admin'}
+              </div>
+              <span class="text-[11px] text-zinc-300">${latestDiff ? formatDateTime(latestDiff.at) : ''}</span>
+            </div>
+            ${latestDiff && latestDiff.changes.length ? `
+              <ul class="text-xs text-zinc-200 list-disc list-inside space-y-0.5">
+                ${latestDiff.changes.map(c => `<li>${escapeHtml(c)}</li>`).join('')}
+              </ul>
+            ` : ''}
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${order.clientChangeStatus === 'pending' ? `
+                <button type="button" data-action="client-accept-change" data-id="${escapeHtml(order.id)}" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-black font-extrabold text-xs">Confirmar / Aceitar alteração</button>
+              ` : ''}
+              <a href="${contestUrl}" target="_blank" rel="noopener" data-action="client-contest-change" data-id="${escapeHtml(order.id)}" class="px-3.5 py-1.5 rounded-xl border border-corujao-yellow text-corujao-yellow hover:bg-corujao-yellow hover:text-black font-extrabold text-xs transition">
+                Contestar no WhatsApp
+              </a>
+            </div>
+          </div>
+        ` : '';
+
+        box.innerHTML = `
+          ${changeBanner}
+          <div class="rounded-2xl bg-corujao-surface border border-corujao-border p-5 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-corujao-border pb-4">
+              <div>
+                <div class="text-xs text-zinc-400">Pedido</div>
+                <div class="text-xl font-black text-corujao-yellow">${escapeHtml(order.id)}</div>
+                <div class="text-xs text-zinc-300">${escapeHtml(order.customer.name)} • ${escapeHtml(order.customer.phone)}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-zinc-400">Total</div>
+                <div class="text-xl font-black text-white">${formatBRL(order.totalCents)}</div>
+                <div class="text-[11px] font-bold ${order.paymentConfirmed ? 'text-emerald-400' : 'text-amber-300'}">${order.paymentConfirmed ? 'PIX Confirmado' : 'Aguardando PIX'}</div>
+              </div>
+            </div>
+
+            ${cancelled
+              ? `<div class="rounded-xl bg-corujao-red/20 border border-corujao-red p-4 text-sm font-bold text-red-200">Pedido cancelado pela equipe.</div>`
+              : `<div class="space-y-2.5">
+                  ${ORDER_STAGES.map((label, idx) => {
+                    const done = order.stageIndex >= idx;
+                    const current = order.stageIndex === idx;
+                    return `
+                      <div class="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 border ${current ? 'border-corujao-yellow bg-corujao-yellow/10' : done ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-corujao-border bg-corujao-card/60 opacity-60'}">
+                        <div class="flex items-center gap-2.5">
+                          <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${current ? 'bg-corujao-yellow text-black' : done ? 'bg-emerald-500 text-black' : 'bg-zinc-800 text-zinc-400'}">${idx + 1}</span>
+                          <span class="text-xs sm:text-sm font-bold text-white">${escapeHtml(label)}</span>
+                        </div>
+                        <span class="text-[11px] text-zinc-400">${ts[idx] ? formatDateTime(ts[idx]) : ''}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>`
+            }
+
+            <div class="border-t border-corujao-border pt-4 space-y-1.5 text-xs">
+              ${order.items.map(i => `<div class="flex justify-between text-zinc-200"><span>${i.qty}x ${escapeHtml(i.name)}${i.flavor ? ` (${escapeHtml(i.flavor)})` : ''}${i.addons?.length ? ` + ${escapeHtml(i.addons.map(a => a.name).join(', '))}` : ''}</span><span class="font-bold text-corujao-yellow">${formatBRL(itemUnitCents(i) * i.qty)}</span></div>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAdmin() {
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+
+        const confirmed = state.orders.filter(o => o.paymentConfirmed && o.stageIndex !== -1);
+        const revenueCents = confirmed.reduce((s, o) => s + o.totalCents, 0);
+        document.getElementById('stat-revenue').textContent = formatBRL(revenueCents);
+        document.getElementById('stat-orders').textContent = String(confirmed.length);
+        document.getElementById('stat-total-orders').textContent = String(state.orders.length);
+
+        document.getElementById('admin-last-sync').textContent = state.lastSyncAt ? formatDateTime(state.lastSyncAt) : 'agora';
+        const pill = document.getElementById('admin-new-orders-pill');
+        pill.textContent = `${state.adminNewOrdersCount} novo(s)`;
+        pill.classList.toggle('hidden', state.adminNewOrdersCount === 0);
+
+        const soundBtn = document.getElementById('admin-sound-toggle');
+        soundBtn.textContent = state.adminSound ? '🔔 Som: LIGADO' : '🔕 Som: DESLIGADO';
+
+        for (const tab of ['orders', 'products', 'categories', 'addons', 'flavors', 'brandpix', 'deliverybackup']) {
+          const btn = document.getElementById(`atab-${tab}`);
+          const panel = document.getElementById(`admin-tab-${tab}`);
+          const active = state.adminTab === tab;
+          btn.className = active
+            ? 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-corujao-yellow text-black'
+            : 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-corujao-surface border border-corujao-border text-white';
+          panel.classList.toggle('hidden', !active);
+        }
+
+        renderAdminOrders();
+        renderAdminProducts();
+        renderAdminCategories();
+        renderAdminAddons();
+        renderAdminFlavors();
+        renderAdminBrandPix();
+        renderAdminDeliveryBackup();
+      }
+
+      function renderAdminOrders() {
+        const box = document.getElementById('admin-tab-orders');
+        box.innerHTML = state.orders.length ? state.orders.map(o => `
+          <div class="rounded-2xl bg-corujao-surface border border-corujao-border p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-black text-corujao-yellow">${escapeHtml(o.id)}</span>
+                <span class="text-xs text-zinc-300 ml-2">${escapeHtml(o.customer.name)} • ${escapeHtml(o.customer.phone)}</span>
+                <div class="text-[11px] text-zinc-400">${o.mode === 'pickup' ? 'Retirada' : `Entrega: ${escapeHtml(o.address?.address || '')} (${escapeHtml(o.address?.neighborhood || '')})`}</div>
+              </div>
+              <div class="text-right">
+                <div class="font-black text-white">${formatBRL(o.totalCents)}</div>
+                <div class="text-[11px] ${o.paymentConfirmed ? 'text-emerald-400' : 'text-amber-300'}">${o.paymentConfirmed ? 'PIX Confirmado' : 'Aguardando PIX'}</div>
+              </div>
+            </div>
+            <div class="text-xs text-zinc-300 space-y-0.5">
+              ${o.items.map(i => `<div>• ${i.qty}x ${escapeHtml(i.name)}${i.flavor ? ` [${escapeHtml(i.flavor)}]` : ''}${i.addons?.length ? ` + ${escapeHtml(i.addons.map(a => a.name).join(', '))}` : ''}</div>`).join('')}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${!o.paymentConfirmed && o.stageIndex !== -1 ? `<button type="button" data-action="confirm-pix" data-id="${escapeHtml(o.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-black font-extrabold text-xs">Confirmar PIX</button>` : ''}
+              <button type="button" data-action="open-live-editor" data-id="${escapeHtml(o.id)}" class="px-3 py-1.5 rounded-lg bg-corujao-yellow text-black font-extrabold text-xs">✎ Editar ao vivo</button>
+              <select data-action="order-stage" data-id="${escapeHtml(o.id)}" class="rounded-lg bg-corujao-card border border-corujao-border px-2.5 py-1.5 text-xs font-bold text-white">
+                ${ORDER_STAGES.map((st, idx) => `<option value="${idx}" ${o.stageIndex === idx ? 'selected' : ''}>${idx + 1}. ${escapeHtml(st)}</option>`).join('')}
+                <option value="-1" ${o.stageIndex === -1 ? 'selected' : ''}>Cancelar pedido</option>
+              </select>
+            </div>
+            ${o.adminModified ? `<div class="text-[11px] font-bold ${o.clientChangeStatus === 'accepted' ? 'text-emerald-400' : o.clientChangeStatus === 'disputed' ? 'text-red-400' : 'text-amber-300'}">Cliente: ${o.clientChangeStatus === 'accepted' ? 'Aceitou alteração' : o.clientChangeStatus === 'disputed' ? 'Contestou no WhatsApp' : 'Aguardando aceite do cliente'}</div>` : ''}
+          </div>
+        `).join('') : `<div class="rounded-2xl bg-corujao-surface border border-corujao-border p-6 text-center text-sm text-zinc-400">Nenhum pedido recebido.</div>`;
+      }
+
+      function computeDraftTotals(draft) {
+        const sub = (draft.items || []).reduce((s, i) => s + itemUnitCents(i) * (Number(i.qty) || 1), 0);
+        const fee = draft.mode === 'pickup' ? 0 : Math.max(0, Number(draft.deliveryFeeCents) || 0);
+        const adj = Number(draft.adjustmentCents) || 0;
+        const total = Math.max(0, sub + fee + adj);
+        return { sub, fee, adj, total };
+      }
+
+      function openLiveEditor(orderId) {
+        const o = state.orders.find(x => x.id === orderId);
+        if (!o) return;
+        state.liveEditDraft = {
+          orderId: o.id,
+          mode: o.mode,
+          deliveryFeeCents: o.deliveryFeeCents,
+          adjustmentCents: o.adjustmentCents || 0,
+          address: o.address ? { ...o.address } : { address: '', neighborhood: '', reference: '' },
+          notes: o.notes || '',
+          items: sanitizeCart(o.items).map(i => ({ ...i, addons: (i.addons || []).map(a => ({ ...a })) }))
+        };
+
+        document.getElementById('live-edit-order-id').textContent = o.id;
+        document.getElementById('live-edit-mode').value = state.liveEditDraft.mode;
+        document.getElementById('live-edit-fee').value = (state.liveEditDraft.deliveryFeeCents / 100).toFixed(2);
+        document.getElementById('live-edit-discount').value = (state.liveEditDraft.adjustmentCents / 100).toFixed(2);
+        document.getElementById('live-edit-address').value = state.liveEditDraft.address.address;
+        document.getElementById('live-edit-neighborhood').value = state.liveEditDraft.address.neighborhood;
+        document.getElementById('live-edit-notes').value = state.liveEditDraft.notes;
+        document.getElementById('live-edit-address-box').classList.toggle('hidden', state.liveEditDraft.mode === 'pickup');
+
+        const sel = document.getElementById('live-add-product-select');
+        sel.innerHTML = state.products.filter(p => p.active).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${formatBRL(p.priceCents)})</option>`).join('');
+
+        renderLiveEditorItems();
+        document.getElementById('admin-live-editor').classList.remove('hidden');
+      }
+
+      function renderLiveEditorItems() {
+        const d = state.liveEditDraft;
+        if (!d) return;
+        const activeAddons = getActiveAddons();
+        const flavors = state.settings.friesFlavors;
+
+        document.getElementById('live-edit-items').innerHTML = d.items.map((item, idx) => {
+          const addonIds = new Set((item.addons || []).map(a => a.id));
+          return `
+            <div class="rounded-xl bg-corujao-surface border border-corujao-border p-3 space-y-2 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <select data-live-item-prod="${idx}" class="flex-1 min-w-[180px] rounded-lg bg-corujao-card border border-corujao-border px-2.5 py-1.5 font-bold text-white">
+                  ${state.products.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === item.productId ? 'selected' : ''}>${escapeHtml(p.name)} (${formatBRL(p.priceCents)})</option>`).join('')}
+                </select>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-action="live-qty" data-idx="${idx}" data-delta="-1" class="w-7 h-7 rounded bg-corujao-card border border-corujao-border font-black">−</button>
+                  <span class="font-black w-5 text-center">${item.qty}</span>
+                  <button type="button" data-action="live-qty" data-idx="${idx}" data-delta="1" class="w-7 h-7 rounded bg-corujao-card border border-corujao-border font-black">+</button>
+                  <button type="button" data-action="live-rm-item" data-idx="${idx}" class="px-2 py-1 rounded bg-corujao-red/20 text-red-300 font-bold">✕</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2 items-center">
+                <select data-live-item-flavor="${idx}" class="rounded-lg bg-corujao-card border border-corujao-border px-2 py-1 text-[11px] text-corujao-yellow">
+                  <option value="">Sem sabor especial</option>
+                  ${flavors.map(f => `<option value="${escapeHtml(f)}" ${item.flavor === f ? 'selected' : ''}>Sabor: ${escapeHtml(f)}</option>`).join('')}
+                </select>
+                <div class="flex flex-wrap gap-1.5">
+                  ${activeAddons.map(a => `
+                    <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-corujao-card border border-corujao-border text-[11px] cursor-pointer">
+                      <input type="checkbox" data-live-addon-idx="${idx}" data-addon-id="${escapeHtml(a.id)}" ${addonIds.has(a.id) ? 'checked' : ''} class="accent-yellow-400" />
+                      ${escapeHtml(a.name)} (+${formatBRL(a.priceCents)})
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('') || `<div class="text-xs text-zinc-400">Nenhum item no pedido.</div>`;
+
+        const totals = computeDraftTotals(d);
+        document.getElementById('live-edit-total').textContent = formatBRL(totals.total);
+      }
+
+      function saveLiveOrderDraft() {
+        const d = state.liveEditDraft;
+        if (!d) return;
+        const o = state.orders.find(x => x.id === d.orderId);
+        if (!o) return;
+
+        d.mode = document.getElementById('live-edit-mode').value === 'pickup' ? 'pickup' : 'delivery';
+        d.deliveryFeeCents = parseReaisToCents(document.getElementById('live-edit-fee').value);
+        const rawAdj = Number.parseFloat(String(document.getElementById('live-edit-discount').value || '0').replace(',', '.'));
+        d.adjustmentCents = Number.isFinite(rawAdj) ? Math.round(rawAdj * 100) : 0;
+        d.notes = document.getElementById('live-edit-notes').value.trim();
+        d.address = d.mode === 'delivery'
+          ? {
+              address: document.getElementById('live-edit-address').value.trim(),
+              neighborhood: document.getElementById('live-edit-neighborhood').value.trim(),
+              reference: o.address?.reference || ''
+            }
+          : null;
+
+        const changes = [];
+        if (o.mode !== d.mode) changes.push(`Modalidade: ${o.mode} → ${d.mode}`);
+        if (o.deliveryFeeCents !== d.deliveryFeeCents) changes.push(`Taxa de entrega: ${formatBRL(o.deliveryFeeCents)} → ${formatBRL(d.deliveryFeeCents)}`);
+        if ((o.adjustmentCents || 0) !== d.adjustmentCents) changes.push(`Ajuste/desconto: ${formatBRL(o.adjustmentCents || 0)} → ${formatBRL(d.adjustmentCents)}`);
+        if (o.notes !== d.notes) changes.push(`Observações atualizadas`);
+        if (JSON.stringify(o.items) !== JSON.stringify(d.items)) changes.push(`Itens/sabores/condimentos atualizados (${d.items.length} item(ns))`);
+
+        const totals = computeDraftTotals(d);
+        if (o.totalCents !== totals.total) changes.push(`Total: ${formatBRL(o.totalCents)} → ${formatBRL(totals.total)}`);
+
+        o.mode = d.mode;
+        o.deliveryFeeCents = d.deliveryFeeCents;
+        o.adjustmentCents = d.adjustmentCents;
+        o.notes = d.notes;
+        o.address = d.address;
+        o.items = sanitizeCart(d.items);
+        o.subtotalCents = totals.sub;
+        o.totalCents = totals.total;
+        o.adminModified = true;
+        o.clientChangeStatus = 'pending';
+        o.changeHistory = [{ at: new Date().toISOString(), changes: changes.length ? changes : ['Pedido revisado pelo admin'] }, ...(o.changeHistory || [])].slice(0, 12);
+
+        safeWriteStorage(KEYS.ORDERS, state.orders);
+        syncOrders(state.orders);
+        broadcast();
+        state.liveEditDraft = null;
+        document.getElementById('admin-live-editor').classList.add('hidden');
+        renderAdmin();
+        showToast(`Pedido ${o.id} atualizado ao vivo!`, 'success');
+      }
+
+      function renderAdminProducts() {
+        const cats = getActiveCategories();
+        const catSel = document.getElementById('prod-category');
+        const filterSel = document.getElementById('admin-prod-cat-filter');
+        catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+        filterSel.innerHTML = `<option value="TODOS">Todas as categorias</option>` + cats.map(c => `<option value="${escapeHtml(c.name)}" ${state.adminProdCatFilter === c.name ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+
+        const q = state.adminProdSearch.trim().toLowerCase();
+        const list = state.products.filter(p => {
+          if (state.adminProdCatFilter !== 'TODOS' && p.category !== state.adminProdCatFilter) return false;
+          if (q && !`${p.name} ${p.desc}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        document.getElementById('admin-products-list').innerHTML = list.map(p => `
+          <div class="rounded-2xl bg-corujao-surface border border-corujao-border p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-corujao-card text-corujao-yellow">${escapeHtml(p.category)}</span>
+                <div class="font-bold text-sm text-white mt-1">${escapeHtml(p.name)}</div>
+                <div class="text-xs text-zinc-400">${escapeHtml(p.desc)}</div>
+              </div>
+              <span class="text-sm font-black text-corujao-yellow shrink-0">${formatBRL(p.priceCents)}</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-action="edit-product" data-id="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg bg-corujao-yellow text-black font-bold text-xs">Editar</button>
+              <button type="button" data-action="toggle-product" data-id="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg border border-corujao-border text-xs font-bold ${p.active !== false ? 'text-emerald-400' : 'text-red-400'}">${p.active !== false ? 'Ativo' : 'Inativo'}</button>
+              <button type="button" data-action="delete-product" data-id="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg border border-corujao-red/60 text-red-400 text-xs font-bold">Excluir</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderAdminCategories() {
+        document.getElementById('admin-categories-list').innerHTML = state.settings.categories.map((c, idx) => `
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5">
+            <span class="text-xs font-bold text-white">${escapeHtml(c.name)}</span>
+            <div class="flex gap-2">
+              <button type="button" data-action="toggle-category" data-idx="${idx}" class="px-2.5 py-1 rounded text-[11px] font-bold ${c.active !== false ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">${c.active !== false ? 'Ativa' : 'Inativa'}</button>
+              <button type="button" data-action="delete-category" data-idx="${idx}" class="px-2.5 py-1 rounded bg-corujao-red/20 text-red-300 text-[11px] font-bold">Remover</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderAdminAddons() {
+        document.getElementById('admin-addons-list').innerHTML = state.settings.addons.map((a, idx) => `
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5">
+            <div>
+              <span class="text-xs font-bold text-white">${escapeHtml(a.name)}</span>
+              <span class="text-xs font-black text-corujao-yellow ml-2">+${formatBRL(a.priceCents)}</span>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" data-action="toggle-addon-active" data-idx="${idx}" class="px-2.5 py-1 rounded text-[11px] font-bold ${a.active !== false ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">${a.active !== false ? 'Ativo' : 'Inativo'}</button>
+              <button type="button" data-action="delete-addon" data-idx="${idx}" class="px-2.5 py-1 rounded bg-corujao-red/20 text-red-300 text-[11px] font-bold">Remover</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderAdminFlavors() {
+        document.getElementById('admin-flavors-list').innerHTML = state.settings.friesFlavors.map((f, idx) => `
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-corujao-card border border-corujao-border px-3.5 py-2.5">
+            <span class="text-xs font-bold text-white">${escapeHtml(f)}</span>
+            <button type="button" data-action="delete-flavor" data-idx="${idx}" class="px-2.5 py-1 rounded bg-corujao-red/20 text-red-300 text-[11px] font-bold">Remover</button>
+          </div>
+        `).join('');
+      }
+
+      function renderAdminBrandPix() {
+        const s = state.settings;
+        const btn = document.getElementById('cfg-open-toggle');
+        btn.textContent = s.storeOpen ? 'ABERTA' : 'FECHADA';
+        btn.className = s.storeOpen ? 'px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-black' : 'px-4 py-2 rounded-xl text-xs font-black bg-corujao-red text-white';
+        document.getElementById('cfg-brand-name').value = s.brandName;
+        document.getElementById('cfg-wa-display').value = s.whatsappDisplay;
+        document.getElementById('cfg-ig-handle').value = s.instagramHandle;
+        document.getElementById('cfg-wa-proof').value = s.waProofNumber;
+        document.getElementById('cfg-pix-key').value = s.pixKey;
+        document.getElementById('cfg-pix-qr').value = s.pixQrImage;
+        document.getElementById('cfg-pix-brcode').value = s.pixBrCode;
+      }
+
+      function renderAdminDeliveryBackup() {
+        const s = state.settings;
+        document.getElementById('cfg-fee').value = (s.deliveryFeeCents / 100).toFixed(2);
+        document.getElementById('cfg-min-order').value = (s.minOrderCents / 100).toFixed(2);
+        document.getElementById('cfg-promo-banner').value = s.promoBanner || '';
+        document.getElementById('backup-json-preview').value = JSON.stringify({
+          settings: state.settings,
+          products: state.products,
+          orders: state.orders
+        }, null, 2);
+      }
+
+      function pullLatestFromStorage(source = 'poll') {
+        const freshOrders = sanitizeOrders(safeReadStorage(KEYS.ORDERS, []));
+        const freshSettings = sanitizeSettings(safeReadStorage(KEYS.SETTINGS, state.settings));
+        const freshProducts = sanitizeProducts(safeReadStorage(KEYS.PRODUCTS, state.products));
+
+        const prevIds = new Set(state.lastKnownOrderIds);
+        const added = freshOrders.filter(o => !prevIds.has(o.id));
+        if (added.length && state.adminAuthenticated && source !== 'init') {
+          state.adminNewOrdersCount += added.length;
+          playNotificationBeep();
+          showToast(`Novo pedido recebido: ${added[0].id}`, 'success');
+        }
+
+        const ordersChanged = JSON.stringify(freshOrders) !== JSON.stringify(state.orders);
+        const settingsChanged = JSON.stringify(freshSettings) !== JSON.stringify(state.settings);
+        const productsChanged = JSON.stringify(freshProducts) !== JSON.stringify(state.products);
+
+        state.orders = freshOrders;
+        state.lastKnownOrderIds = freshOrders.map(o => o.id);
+        state.settings = freshSettings;
+        state.products = freshProducts;
+        state.lastSyncAt = new Date().toISOString();
+
+        if (settingsChanged || productsChanged) {
+          renderHeaderAndBranding();
+          renderMenu();
+          renderCart();
+        }
+        if (ordersChanged) {
+          updateBadges();
+          if (state.view === 'tracking') renderTracking();
+          if (state.view === 'pix') renderPix();
+          if (state.view === 'admin' && state.adminAuthenticated) renderAdmin();
+        }
+      }
+
+      function bindEvents() {
+        document.addEventListener('click', (e) => {
+          const target = e.target.closest('[data-action]');
+          if (!target) return;
+          const act = target.dataset.action;
+
+          if (act === 'switch-view') switchView(target.dataset.view);
+          else if (act === 'scroll-menu') {
+            switchView('menu');
+            document.getElementById('menu-anchor')?.scrollIntoView({ behavior: 'smooth' });
+          }
+          else if (act === 'open-cart') openCart();
+          else if (act === 'close-cart') closeCart();
+          else if (act === 'close-modal') closeModal();
+          else if (act === 'select-category') {
+            state.category = target.dataset.category;
+            renderMenu();
+          }
+          else if (act === 'add-product') {
+            const prod = state.products.find(p => p.id === target.dataset.id);
+            if (!prod) return;
+            if (prod.requiresFlavor) openProductModal(prod, { mode: 'add', qty: 1 });
+            else directAddToCart(prod);
+          }
+          else if (act === 'open-cart-condiments') {
+            if (!state.cart.length) {
+              showToast('Adicione um item ao carrinho primeiro.', 'error');
+              return;
+            }
+            const first = state.cart[0];
+            const prod = state.products.find(p => p.id === first.productId) || {
+              id: first.productId,
+              category: 'CARRINHO',
+              name: first.name,
+              priceCents: first.basePriceCents,
+              desc: 'Condimentos / adicionais do item selecionado.',
+              requiresFlavor: false
+            };
+            openProductModal(prod, {
+              mode: 'edit-cart',
+              cartItemUid: first.uid,
+              flavor: first.flavor,
+              addonIds: (first.addons || []).map(a => a.id),
+              note: first.note,
+              qty: first.qty
+            });
+          }
+          else if (act === 'edit-cart-condiments') {
+            const item = state.cart.find(i => i.uid === target.dataset.uid);
+            if (!item) return;
+            const prod = state.products.find(p => p.id === item.productId) || {
+              id: item.productId,
+              category: 'CARRINHO',
+              name: item.name,
+              priceCents: item.basePriceCents,
+              desc: 'Condimentos / adicionais do item selecionado.',
+              requiresFlavor: false
+            };
+            openProductModal(prod, {
+              mode: 'edit-cart',
+              cartItemUid: item.uid,
+              flavor: item.flavor,
+              addonIds: (item.addons || []).map(a => a.id),
+              note: item.note,
+              qty: item.qty
+            });
+          }
+          else if (act === 'cart-qty') {
+            const item = state.cart.find(i => i.uid === target.dataset.uid);
+            if (!item) return;
+            item.qty += Number(target.dataset.delta || 0);
+            if (item.qty <= 0) state.cart = state.cart.filter(i => i.uid !== item.uid);
+            safeWriteStorage(KEYS.CART, state.cart);
+            renderCart();
+          }
+          else if (act === 'remove-cart-item') {
+            state.cart = state.cart.filter(i => i.uid !== target.dataset.uid);
+            safeWriteStorage(KEYS.CART, state.cart);
+            renderCart();
+          }
+          else if (act === 'proceed-checkout') {
+            if (!state.settings.storeOpen) {
+              showToast('A loja está fechada no momento.', 'error');
+              return;
+            }
+            if (!state.cart.length) {
+              showToast('Seu carrinho está vazio.', 'error');
+              return;
+            }
+            closeCart();
+            switchView('checkout');
+          }
+          else if (act === 'set-mode') {
+            state.checkoutMode = target.dataset.mode === 'pickup' ? 'pickup' : 'delivery';
+            renderCheckout();
+          }
+          else if (act === 'select-flavor') {
+            state.modal.flavor = target.dataset.flavor;
+            document.getElementById('modal-fries-error').classList.add('hidden');
+            openProductModal(state.modal.product, {
+              mode: state.modal.mode,
+              cartItemUid: state.modal.cartItemUid,
+              flavor: state.modal.flavor,
+              addonIds: Array.from(state.modal.selectedAddonIds),
+              note: document.getElementById('modal-note').value,
+              qty: state.modal.qty
+            });
+          }
+          else if (act === 'toggle-addon') {
+            const id = target.dataset.id;
+            if (target.checked) state.modal.selectedAddonIds.add(id);
+            else state.modal.selectedAddonIds.delete(id);
+            updateModalTotal();
+          }
+          else if (act === 'modal-qty') {
+            state.modal.qty = Math.max(1, state.modal.qty + Number(target.dataset.delta || 0));
+            document.getElementById('modal-qty').textContent = String(state.modal.qty);
+            updateModalTotal();
+          }
+          else if (act === 'confirm-modal') confirmModal();
+          else if (act === 'copy-pix-key') copyToClipboard(state.settings.pixKey, 'Chave PIX');
+          else if (act === 'copy-pix-brcode') copyToClipboard(state.settings.pixBrCode, 'Código PIX');
+          else if (act === 'copy-wa-message') copyToClipboard(document.getElementById('whatsapp-message-preview').textContent, 'Mensagem do WhatsApp');
+          else if (act === 'track-current-pix') {
+            if (state.currentPixOrderId) {
+              state.trackingQuery = state.currentPixOrderId;
+              localStorage.setItem(KEYS.LAST_ORDER_ID, state.currentPixOrderId);
+            }
+            switchView('tracking');
+          }
+          else if (act === 'sync-now') {
+            pullLatestFromStorage('manual');
+            showToast('Status sincronizado!', 'success');
+          }
+          else if (act === 'quick-track') {
+            state.trackingQuery = target.dataset.id;
+            document.getElementById('tracking-input').value = target.dataset.id;
+            renderTracking();
+          }
+          else if (act === 'toggle-sound') {
+            state.adminSound = !state.adminSound;
+            localStorage.setItem(KEYS.SOUND, String(state.adminSound));
+            renderAdmin();
+          }
+          else if (act === 'admin-logout') {
+            state.adminAuthenticated = false;
+            sessionStorage.removeItem(KEYS.ADMIN_AUTH);
+            switchView('menu');
+          }
+          else if (act === 'admin-tab') {
+            state.adminTab = target.dataset.tab;
+            renderAdmin();
+          }
+          else if (act === 'confirm-pix') {
+            const o = state.orders.find(x => x.id === target.dataset.id);
+            if (!o) return;
+            o.paymentConfirmed = true;
+            o.stageIndex = Math.max(o.stageIndex, 2);
+            o.stageTimestamps[2] = new Date().toISOString();
+            safeWriteStorage(KEYS.ORDERS, state.orders);
+            syncOrders(state.orders);
+            broadcast();
+            renderAdmin();
+            showToast(`PIX do pedido ${o.id} confirmado!`, 'success');
+          }
+          else if (act === 'open-live-editor') openLiveEditor(target.dataset.id);
+          else if (act === 'close-live-editor') {
+            state.liveEditDraft = null;
+            document.getElementById('admin-live-editor').classList.add('hidden');
+          }
+          else if (act === 'live-add-item') {
+            if (!state.liveEditDraft) return;
+            const prodId = document.getElementById('live-add-product-select').value;
+            const p = state.products.find(x => x.id === prodId);
+            if (!p) return;
+            state.liveEditDraft.items.push({
+              uid: `${p.id}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+              productId: p.id,
+              name: p.name,
+              basePriceCents: p.priceCents,
+              addons: [],
+              flavor: null,
+              note: '',
+              qty: 1
+            });
+            renderLiveEditorItems();
+          }
+          else if (act === 'live-qty') {
+            const d = state.liveEditDraft;
+            const idx = Number(target.dataset.idx);
+            if (!d || !d.items[idx]) return;
+            d.items[idx].qty += Number(target.dataset.delta || 0);
+            if (d.items[idx].qty <= 0) d.items.splice(idx, 1);
+            renderLiveEditorItems();
+          }
+          else if (act === 'live-rm-item') {
+            const d = state.liveEditDraft;
+            const idx = Number(target.dataset.idx);
+            if (!d) return;
+            d.items.splice(idx, 1);
+            renderLiveEditorItems();
+          }
+          else if (act === 'save-live-order') saveLiveOrderDraft();
+          else if (act === 'client-accept-change') {
+            const o = state.orders.find(x => x.id === target.dataset.id);
+            if (!o) return;
+            o.clientChangeStatus = 'accepted';
+            safeWriteStorage(KEYS.ORDERS, state.orders);
+            syncOrders(state.orders);
+            broadcast();
+            renderTracking();
+            showToast(`Alteração do pedido ${o.id} aceita!`, 'success');
+          }
+          else if (act === 'client-contest-change') {
+            const o = state.orders.find(x => x.id === target.dataset.id);
+            if (!o) return;
+            o.clientChangeStatus = 'disputed';
+            safeWriteStorage(KEYS.ORDERS, state.orders);
+            syncOrders(state.orders);
+            broadcast();
+          }
+          else if (act === 'edit-product') {
+            const p = state.products.find(x => x.id === target.dataset.id);
+            if (!p) return;
+            document.getElementById('prod-edit-id').value = p.id;
+            document.getElementById('prod-name').value = p.name;
+            document.getElementById('prod-category').value = p.category;
+            document.getElementById('prod-price').value = (p.priceCents / 100).toFixed(2);
+            document.getElementById('prod-desc').value = p.desc;
+            document.getElementById('prod-image').value = p.image || '';
+            document.getElementById('prod-requires-flavor').checked = Boolean(p.requiresFlavor);
+          }
+          else if (act === 'reset-product-form') {
+            document.getElementById('admin-product-form').reset();
+            document.getElementById('prod-edit-id').value = '';
+          }
+          else if (act === 'toggle-product') {
+            const p = state.products.find(x => x.id === target.dataset.id);
+            if (!p) return;
+            p.active = p.active === false ? true : false;
+            safeWriteStorage(KEYS.PRODUCTS, state.products);
+            broadcast();
+            renderMenu();
+            renderAdminProducts();
+          }
+          else if (act === 'delete-product') {
+            state.products = state.products.filter(x => x.id !== target.dataset.id);
+            safeWriteStorage(KEYS.PRODUCTS, state.products);
+            broadcast();
+            renderMenu();
+            renderAdminProducts();
+          }
+          else if (act === 'save-all-products') {
+            safeWriteStorage(KEYS.PRODUCTS, state.products);
+            broadcast();
+            renderMenu();
+            showToast('Cardápio salvo!', 'success');
+          }
+          else if (act === 'add-category') {
+            const input = document.getElementById('new-category-name');
+            const name = input.value.trim().toUpperCase();
+            if (!name) return;
+            state.settings.categories.push({ id: `cat-${Date.now()}`, name, active: true });
+            input.value = '';
+            renderAdminCategories();
+          }
+          else if (act === 'toggle-category') {
+            const c = state.settings.categories[Number(target.dataset.idx)];
+            if (c) c.active = c.active === false ? true : false;
+            renderAdminCategories();
+          }
+          else if (act === 'delete-category') {
+            state.settings.categories.splice(Number(target.dataset.idx), 1);
+            renderAdminCategories();
+          }
+          else if (act === 'save-categories') {
+            safeWriteStorage(KEYS.SETTINGS, state.settings);
+            broadcast();
+            renderMenu();
+            showToast('Categorias salvas!', 'success');
+          }
+          else if (act === 'add-addon') {
+            const nameEl = document.getElementById('new-addon-name');
+            const priceEl = document.getElementById('new-addon-price');
+            const name = nameEl.value.trim();
+            if (!name) return;
+            state.settings.addons.push({ id: `add-${Date.now()}`, name, priceCents: parseReaisToCents(priceEl.value), active: true });
+            nameEl.value = '';
+            priceEl.value = '';
+            renderAdminAddons();
+          }
+          else if (act === 'toggle-addon-active') {
+            const a = state.settings.addons[Number(target.dataset.idx)];
+            if (a) a.active = a.active === false ? true : false;
+            renderAdminAddons();
+          }
+          else if (act === 'delete-addon') {
+            state.settings.addons.splice(Number(target.dataset.idx), 1);
+            renderAdminAddons();
+          }
+          else if (act === 'save-addons') {
+            safeWriteStorage(KEYS.SETTINGS, state.settings);
+            broadcast();
+            reconcileCartWithCatalog();
+            renderMenu();
+            renderCart();
+            showToast('Adicionais salvos!', 'success');
+          }
+          else if (act === 'add-flavor') {
+            const el = document.getElementById('new-flavor-name');
+            const f = el.value.trim();
+            if (!f) return;
+            state.settings.friesFlavors.push(f);
+            el.value = '';
+            renderAdminFlavors();
+          }
+          else if (act === 'delete-flavor') {
+            state.settings.friesFlavors.splice(Number(target.dataset.idx), 1);
+            renderAdminFlavors();
+          }
+          else if (act === 'save-flavors') {
+            safeWriteStorage(KEYS.SETTINGS, state.settings);
+            broadcast();
+            showToast('Sabores salvos!', 'success');
+          }
+          else if (act === 'toggle-store') {
+            state.settings.storeOpen = !state.settings.storeOpen;
+            safeWriteStorage(KEYS.SETTINGS, state.settings);
+            broadcast();
+            renderHeaderAndBranding();
+            renderAdminBrandPix();
+          }
+          else if (act === 'save-brand-pix') {
+            state.settings.brandName = document.getElementById('cfg-brand-name').value.trim() || 'CORUJÃO LANCHES';
+            state.settings.whatsappDisplay = document.getElementById('cfg-wa-display').value.trim() || '98809-8931';
+            state.settings.instagramHandle = document.getElementById('cfg-ig-handle').value.trim() || 'CORUJAOLANCHES_71';
+            state.settings.waProofNumber = normalizePhone(document.getElementById('cfg-wa-proof').value) || WA_PROOF_DEFAULT;
+            state.settings.pixKey = document.getElementById('cfg-pix-key').value.trim() || '09741777337';
+            state.settings.pixQrImage = document.getElementById('cfg-pix-qr').value.trim() || '215870.jpg';
+            state.settings.pixBrCode = document.getElementById('cfg-pix-brcode').value.trim() || PIX_BRCODE_DEFAULT;
+            safeWriteStorage(KEYS.SETTINGS, state.settings);
+            broadcast();
+            renderHeaderAndBranding();
+            showToast('Marca & PIX salvos!', 'success');
+          }
+          else if (act === 'save-store') {
+            state.settings.deliveryFeeCents = parseReaisToCents(document.getElementById('cfg-fee').value);
+            state.settings.minOrderCents = parseReaisToCents(document.getElementById('cfg-min-order').value);
+            state.settings.promoBanner = document.getElementById('cfg-promo-banner').value.trim();
+            safeWriteStorage(KEYS.SETTINGS, state.settings);
+            broadcast();
+            renderHeaderAndBranding();
+            renderCart();
+            showToast('Configurações de entrega salvas!', 'success');
+          }
+          else if (act === 'export-backup') {
+            const payload = JSON.stringify({ settings: state.settings, products: state.products, orders: state.orders }, null, 2);
+            document.getElementById('backup-json-preview').value = payload;
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `corujao-backup-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON exportado!', 'success');
+          }
+          else if (act === 'reset-data') {
+            state.settings = sanitizeSettings(DEFAULT_SETTINGS);
+            state.products = sanitizeProducts(DEFAULT_PRODUCTS);
+            safeWriteStorage(KEYS.SETTINGS, state.settings);
+            safeWriteStorage(KEYS.PRODUCTS, state.products);
+            broadcast();
+            renderHeaderAndBranding();
+            renderMenu();
+            renderAdmin();
+            showToast('Cardápio e configurações restaurados!', 'success');
+          }
+        });
+
+        document.addEventListener('change', (e) => {
+          const t = e.target;
+          if (t.dataset.action === 'order-stage') {
+            const o = state.orders.find(x => x.id === t.dataset.id);
+            if (!o) return;
+            const idx = Number(t.value);
+            o.stageIndex = idx;
+            if (idx >= 0) o.stageTimestamps[idx] = new Date().toISOString();
+            safeWriteStorage(KEYS.ORDERS, state.orders);
+            syncOrders(state.orders);
+            broadcast();
+            renderAdminOrders();
+            showToast(`Status do pedido ${o.id} atualizado!`, 'success');
+          } else if (t.dataset.liveItemProd !== undefined) {
+            const idx = Number(t.dataset.liveItemProd);
+            const p = state.products.find(x => x.id === t.value);
+            if (state.liveEditDraft?.items[idx] && p) {
+              state.liveEditDraft.items[idx].productId = p.id;
+              state.liveEditDraft.items[idx].name = p.name;
+              state.liveEditDraft.items[idx].basePriceCents = p.priceCents;
+              renderLiveEditorItems();
+            }
+          } else if (t.dataset.liveItemFlavor !== undefined) {
+            const idx = Number(t.dataset.liveItemFlavor);
+            if (state.liveEditDraft?.items[idx]) {
+              state.liveEditDraft.items[idx].flavor = t.value || null;
+              renderLiveEditorItems();
+            }
+          } else if (t.dataset.liveAddonIdx !== undefined) {
+            const idx = Number(t.dataset.liveAddonIdx);
+            const addonId = t.dataset.addonId;
+            const item = state.liveEditDraft?.items[idx];
+            if (!item) return;
+            const addon = state.settings.addons.find(a => a.id === addonId);
+            if (!addon) return;
+            if (t.checked) {
+              if (!item.addons.some(a => a.id === addonId)) item.addons.push({ id: addon.id, name: addon.name, priceCents: addon.priceCents });
+            } else {
+              item.addons = item.addons.filter(a => a.id !== addonId);
+            }
+            renderLiveEditorItems();
+          } else if (t.id === 'live-edit-mode') {
+            if (!state.liveEditDraft) return;
+            state.liveEditDraft.mode = t.value === 'pickup' ? 'pickup' : 'delivery';
+            document.getElementById('live-edit-address-box').classList.toggle('hidden', state.liveEditDraft.mode === 'pickup');
+            state.liveEditDraft.deliveryFeeCents = parseReaisToCents(document.getElementById('live-edit-fee').value);
+            renderLiveEditorItems();
+          } else if (t.id === 'live-edit-fee' || t.id === 'live-edit-discount') {
+            if (!state.liveEditDraft) return;
+            state.liveEditDraft.deliveryFeeCents = parseReaisToCents(document.getElementById('live-edit-fee').value);
+            const rawAdj = Number.parseFloat(String(document.getElementById('live-edit-discount').value || '0').replace(',', '.'));
+            state.liveEditDraft.adjustmentCents = Number.isFinite(rawAdj) ? Math.round(rawAdj * 100) : 0;
+            renderLiveEditorItems();
+          } else if (t.id === 'admin-prod-cat-filter') {
+            state.adminProdCatFilter = t.value;
+            renderAdminProducts();
+          } else if (t.id === 'prod-image-file' && t.files?.[0]) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              document.getElementById('prod-image').value = String(reader.result || '');
+            };
+            reader.readAsDataURL(t.files[0]);
+          } else if (t.id === 'import-backup-file' && t.files?.[0]) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(String(reader.result || '{}'));
+                if (!parsed || typeof parsed !== 'object') throw new Error('JSON inválido');
+                if (parsed.settings) state.settings = sanitizeSettings(parsed.settings);
+                if (parsed.products) state.products = sanitizeProducts(parsed.products);
+                if (parsed.orders) state.orders = sanitizeOrders(parsed.orders);
+                safeWriteStorage(KEYS.SETTINGS, state.settings);
+                safeWriteStorage(KEYS.PRODUCTS, state.products);
+                safeWriteStorage(KEYS.ORDERS, state.orders);
+                broadcast();
+                renderHeaderAndBranding();
+                renderMenu();
+                renderAdmin();
+                showToast('Backup importado com sucesso!', 'success');
+              } catch {
+                showToast('Arquivo JSON inválido.', 'error');
+              }
+            };
+            reader.readAsText(t.files[0]);
+          }
+        });
+
+        document.getElementById('search-input').addEventListener('input', (e) => {
+          state.search = e.target.value;
+          renderMenu();
+        });
+
+        document.getElementById('admin-prod-search').addEventListener('input', (e) => {
+          state.adminProdSearch = e.target.value;
+          renderAdminProducts();
+        });
+
+        document.getElementById('checkout-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const errBox = document.getElementById('checkout-error');
+          errBox.classList.add('hidden');
+          if (!state.settings.storeOpen) {
+            errBox.textContent = 'A loja está fechada no momento.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          if (!state.cart.length) {
+            errBox.textContent = 'Seu carrinho está vazio.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          const sub = getCartSubtotalCents();
+          if (state.settings.minOrderCents > 0 && sub < state.settings.minOrderCents) {
+            errBox.textContent = `Pedido mínimo de ${formatBRL(state.settings.minOrderCents)}.`;
+            errBox.classList.remove('hidden');
+            return;
+          }
+          const name = document.getElementById('chk-name').value.trim();
+          const phone = document.getElementById('chk-phone').value.trim();
+          const address = document.getElementById('chk-address').value.trim();
+          const neighborhood = document.getElementById('chk-neighborhood').value.trim();
+          const reference = document.getElementById('chk-reference').value.trim();
+          const notes = document.getElementById('chk-notes').value.trim();
+
+          if (!name || normalizePhone(phone).length < 8) {
+            errBox.textContent = 'Preencha seu nome e WhatsApp válido.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          if (state.checkoutMode === 'delivery' && (!address || !neighborhood)) {
+            errBox.textContent = 'Informe endereço completo e bairro para entrega.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+
+          const fee = getDeliveryFeeCents(state.checkoutMode);
+          const orderNum = 1000 + state.orders.length + 1;
+          const now = new Date().toISOString();
+          const order = {
+            id: `#CL-${orderNum}`,
+            createdAt: now,
+            stageTimestamps: { 0: now, 1: now },
+            customer: { name, phone, phoneDigits: normalizePhone(phone) },
+            mode: state.checkoutMode,
+            address: state.checkoutMode === 'delivery' ? { address, neighborhood, reference } : null,
+            notes,
+            items: sanitizeCart(state.cart),
+            subtotalCents: sub,
+            deliveryFeeCents: fee,
+            adjustmentCents: 0,
+            totalCents: sub + fee,
+            paymentConfirmed: false,
+            stageIndex: 1,
+            adminModified: false,
+            clientChangeStatus: 'none',
+            changeHistory: []
+          };
+
+          state.orders.unshift(order);
+          state.lastKnownOrderIds = state.orders.map(o => o.id);
+          state.currentPixOrderId = order.id;
+          state.cart = [];
+          safeWriteStorage(KEYS.ORDERS, state.orders);
+          safeWriteStorage(KEYS.CART, state.cart);
+          localStorage.setItem(KEYS.LAST_ORDER_ID, order.id);
+          pushRecentOrder(order.id);
+          syncOrders(state.orders);
+          broadcast();
+          updateBadges();
+          switchView('pix');
+        });
+
+        document.getElementById('tracking-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.trackingQuery = document.getElementById('tracking-input').value.trim();
+          renderTracking();
+        });
+
+        document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const u = document.getElementById('admin-user').value.trim();
+          const p = document.getElementById('admin-pass').value;
+          if (u === 'admin' && p === 'corujao123') {
+            state.adminAuthenticated = true;
+            sessionStorage.setItem(KEYS.ADMIN_AUTH, '1');
+            renderAdmin();
+            showToast('Bem-vindo ao Painel Mestre!', 'success');
+          } else {
+            showToast('Usuário ou senha inválidos.', 'error');
+          }
+        });
+
+        document.getElementById('admin-product-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('prod-edit-id').value.trim();
+          const prodData = {
+            id: editId || `p-${Date.now()}`,
+            name: document.getElementById('prod-name').value.trim(),
+            category: document.getElementById('prod-category').value,
+            priceCents: parseReaisToCents(document.getElementById('prod-price').value),
+            desc: document.getElementById('prod-desc').value.trim(),
+            image: document.getElementById('prod-image').value.trim(),
+            active: true,
+            requiresFlavor: document.getElementById('prod-requires-flavor').checked
+          };
+          const idx = state.products.findIndex(x => x.id === prodData.id);
+          if (idx >= 0) state.products[idx] = { ...state.products[idx], ...prodData };
+          else state.products.unshift(prodData);
+          safeWriteStorage(KEYS.PRODUCTS, state.products);
+          broadcast();
+          e.target.reset();
+          document.getElementById('prod-edit-id').value = '';
+          renderMenu();
+          renderAdminProducts();
+          showToast('Produto salvo!', 'success');
+        });
+
+        window.addEventListener('storage', (e) => {
+          if (e.key === KEYS.ORDERS || e.key === KEYS.SETTINGS || e.key === KEYS.PRODUCTS) {
+            pullLatestFromStorage('storage');
+          }
+        });
+      }
+
+      function init() {
+        state.adminAuthenticated = sessionStorage.getItem(KEYS.ADMIN_AUTH) === '1';
+        reconcileCartWithCatalog();
+        renderHeaderAndBranding();
+        renderMenu();
+        renderCart();
+        updateBadges();
+        bindEvents();
+        state.pollTimer = setInterval(() => pullLatestFromStorage('poll'), 2500);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
